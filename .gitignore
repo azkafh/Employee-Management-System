@@ -15,4 +15,4 @@ yarn-error.log
 /public/uploads/gallery/*
 !/public/uploads/gallery/.gitkeep
 
-.idea/
+.idea/Dockerfile
