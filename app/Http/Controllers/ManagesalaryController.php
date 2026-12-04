@@ -6,79 +6,73 @@ use Brian2694\Toastr\Facades\Toastr;
 use App\Advancepayment;
 use App\Designation;
 use App\Managesalary;
-use App\Salary;
+use App\Services\ManagesalaryService;
 use App\User;
-use App\Leave;
-use function foo\func;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use DB;
+
 class ManagesalaryController extends Controller
 {
+    private $salaryService;
 
-    public function __construct()
+    public function __construct(ManagesalaryService $salaryService)
     {
         $this->middleware('auth');
+        $this->salaryService = $salaryService;
     }
 
     public function index()
     {
         $users = User::all();
-        return view('admin.managesalary.index',compact('users'));
+        return view('admin.managesalary.index', compact('users'));
     }
 
-    public function detail(Request $request,$id)
+    public function detail(Request $request, $id)
     {
+        $advance = $this->salaryService->getAdvancePayments(
+            $id,
+            $request->input('startdate'),
+            $request->input('enddate')
+        );
 
-//        if($request->startdate){
-//            $advance=Advancepayment::where('date',$request->startdate)->get();
-//        }else{
-//            $advance = Advancepayment::all();
-//        }
-
-        $from = $request->input('startdate');
-        $to = $request->input('enddate');
-        if ( empty($to) && empty($from) ) {
-            $advance = Advancepayment::where('employee_id','=',$id)->get() ;
-        } elseif ( empty($to) && ! empty($from) ) {
-            $advance = Advancepayment::where('date', $from)->where('employee_id','=',$id);
-        } else {
-            $advance = Advancepayment::whereBetween('date', [$from, $to])->where('employee_id','=',$id)->get();
-        }
-//        dd($advance);
         $designation = Designation::find($id);
-        if(!$designation){
+        if (!$designation) {
             return redirect(route('designation.create'));
         }
 
-//advance payment calculation
-        $advancePayment=Advancepayment::where('employee_id',$id)->select(DB::raw("SUM(amount) as total"))->first();
-        $des = $designation -> designation_type;
-        $user=User::find($id);
-        $amt = $user->salary;
-        $employee_name = $designation -> userss->username;
+        $advancePayment  = $this->salaryService->getTotalAdvance($id);
+        $designationType = $designation->designation_type;
+        $user            = User::find($id);
+        $salary          = $user->salary;
+        $employeeName    = $designation->userss->username;
+        $totalLeaves     = $this->salaryService->countApprovedLeaves($id);
 
-//To count the leaves of the employee
-//where('employee_id',$id) -> employee_id is from leaves db and $id is from detail(Request $request,$id)
-        $total_leaves=Leave::where('employee_id',$id)->where('is_approved',1)->count();
-        return view('admin.managesalary.detail',compact('amt','des','employee_name','user','advance','advancePayment','total_leaves'));
+        return view('admin.managesalary.detail', [
+            'amt'            => $salary,
+            'des'            => $designationType,
+            'employee_name'  => $employeeName,
+            'user'           => $user,
+            'advance'        => $advance,
+            'advancePayment' => $advancePayment,
+            'total_leaves'   => $totalLeaves,
+        ]);
     }
 
     public function salarylist()
     {
         $users = Managesalary::all();
-        return view('admin.managesalary.salarylist',compact('users'));
+        return view('admin.managesalary.salarylist', compact('users'));
     }
 
     public function store(Request $request)
     {
-        $users = new Managesalary();
-        $users -> employee_name = $request -> employee_name;
-        $users -> designation_type = $request -> employee_designation;
-        $users -> working_days = $request -> working_days;
-        $users -> tax = $request -> tax_deduction;
-        $users -> gross_salary = $request -> gross_salary;
-        $users -> save();
+        $managesalary = new Managesalary();
+        $managesalary->forceFill([
+            'employee_name'    => $request->employee_name,
+            'designation_type' => $request->employee_designation,
+            'working_days'     => $request->working_days,
+            'tax'              => $request->tax_deduction,
+            'gross_salary'     => $request->gross_salary,
+        ])->save();
         return redirect()->route('managesalary.salarylist');
     }
 
@@ -89,18 +83,19 @@ class ManagesalaryController extends Controller
 
     public function makeAdvance(Request $request)
     {
-        $salaries = new Advancepayment();
-        $salaries -> employee_id = $request -> employee_id;
-        $salaries -> date = $request -> date;
-        $salaries -> amount = $request -> amount;
-        $salaries -> save();
-        Toastr::success('Advance payment successfully done!','Success');
-//        \Session::flash('alert-success','New record created successfully');
-        return redirect()->route('managesalary.detail', $request->employee_id)->with('msg','New record created successfully');
+        $advancePayment = new Advancepayment();
+        $advancePayment->forceFill([
+            'employee_id' => $request->employee_id,
+            'date'        => $request->date,
+            'amount'      => $request->amount,
+        ])->save();
+        Toastr::success('Advance payment successfully done!', 'Success');
+        return redirect()->route('managesalary.detail', $request->employee_id)
+            ->with('msg', 'New record created successfully!');
     }
 
-    public function search(Request $request){
-        $data =User::where('username', 'LIKE',"%{$request->search}%")->paginate();
+    public function search(Request $request)
+    {
         return redirect()->route('managesalary.detail');
     }
 }
