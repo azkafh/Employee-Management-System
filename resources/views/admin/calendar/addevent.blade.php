@@ -2,9 +2,6 @@
 
 @section('content')
 
-    <div id="main-wrapper">
-
-        @include('admin.includes.sidebar')
         <div class="page-wrapper">
             <div class="page-breadcrumb">
                 <div class="row">
@@ -21,7 +18,6 @@
                     </div>
                 </div>
             </div>
-
 
             <div class="container-fluid">
                     <div class="jombotron">
@@ -60,11 +56,9 @@
                     </div>
             </div>
 
-
             <footer class="footer text-center">
                 All Rights Reserved by Khoz Informatics Pvt. Ltd. Designed and Developed by <a href="https://khozinfo.com/">Khozinfo</a>.
             </footer>
         </div>
-    </div>
 
 @endsection

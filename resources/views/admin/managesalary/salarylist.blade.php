@@ -2,10 +2,6 @@
 
 @section('content')
 
-    <div id="main-wrapper">
-
-    @include('admin.includes.sidebar')
-
         <div class="page-wrapper">
 
             <div class="page-breadcrumb">
@@ -24,8 +20,6 @@
                 </div>
             </div>
 
-
-
             <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
             <script src="https://cdn.datatables.net/buttons/1.5.2/js/dataTables.buttons.min.js"></script>
             <script src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.flash.min.js"></script>
@@ -34,7 +28,6 @@
             <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/vfs_fonts.js"></script>
             <script src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.html5.min.js"></script>
             <script src="https://cdn.datatables.net/buttons/1.5.2/js/buttons.print.min.js"></script>
-
 
             <div class="container-fluid">
 
@@ -73,8 +66,8 @@
                                                         <a href="{{route('managesalary.makepayment')}}" class="btn btn-sm btn-danger">Generate payslip</a>
                                                 </td>
                                             </tr>
-                                        </tbody>
-                                        @endforeach
+                                                                                @endforeach
+</tbody>
                                     </table>
                                     {{--{{ $sallists->links() }}--}}
                                 </div>
@@ -102,6 +95,5 @@
             </footer>
 
         </div>
-    </div>
 
 @endsection

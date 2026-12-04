@@ -42,7 +42,6 @@
             }
         }
     </style>
-    @include('admin.includes.sidebar')
 
     <div class="page-wrapper">
         @if ($errors->any())
@@ -54,8 +53,6 @@
                 </ul>
             </div>
         @endif
-
-
 
         <div class="page-breadcrumb">
             <div class="row">
@@ -196,8 +193,6 @@
 
                             {{--<hr><hr>--}}
 
-
-
                             {{--<div class="border-top no-print">--}}
                                 {{--<div class="card-body">--}}
                                     {{--<button type="submit" class="btn btn-dark">Apply</button>--}}
@@ -209,7 +204,6 @@
                 </div>
                 <div class="col-md-6">
                     <div class="card">
-
 
                         <form action="{{route('managesalary.makeadvance')}}" method="post" class="form-horizontal advance-pay">
                             @csrf
@@ -257,15 +251,14 @@
                                         <td>{{$advances ->amount }}</td>
                                         <td class="no-print">Edit</td>
                                     </tr>
-                                </tbody>
-                                @endforeach
+                                                                @endforeach
+</tbody>
                             </table>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
 
             <script>
                  $('#rates').keyup(function(){
@@ -274,7 +267,6 @@
                      var total_gross_salary = days_worked * rate_per_day;
                      $('#salary').val(total_gross_salary);
                  })
-
 
                 $('#tax').keyup(function(){
                     var tax = $(this).val();

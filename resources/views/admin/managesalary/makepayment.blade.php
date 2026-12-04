@@ -22,12 +22,6 @@
         }
     </style>
 
-    <div id="main-wrapper">
-
-    @include('admin.includes.sidebar')
-
-        <div id="main-wrapper">
-
             <div class="page-wrapper">
 
                 <div class="page-breadcrumb">
@@ -54,7 +48,6 @@
                                 <p class="text-muted m-l-5">
                                     <br/> Employee name:
                         </div>
-
 
                         <div class="col-md-6">
                             <br><br>
@@ -108,7 +101,5 @@
                     All Rights Reserved by Matrix-admin. Designed and Developed by <a href="https://wrappixel.com">WrapPixel</a>.
                 </footer>
             </div>
-        </div>
-    </div>
 
 @endsection

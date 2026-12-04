@@ -2,8 +2,6 @@
 
 @section('content')
 
-    @include('admin.includes.sidebar')
-
     <div class="page-wrapper">
         @if ($errors->any())
             <div class="alert alert-danger">
@@ -14,7 +12,6 @@
                 </ul>
             </div>
     @endif
-
 
         <div class="page-breadcrumb">
             <div class="row">
