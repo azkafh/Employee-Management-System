@@ -3,12 +3,18 @@
 <head>
     @include('admin.includes.head')
     <style>
-        .left-sidebar, .page-wrapper { transition: left .25s ease, margin-left .25s ease; }
-        @media (min-width: 768px) {
-            #main-wrapper.sidebar-hidden .left-sidebar { left: -300px !important; }
-            #main-wrapper.sidebar-hidden .page-wrapper { margin-left: 0 !important; }
-        }
-    </style>
+    .left-sidebar, .page-wrapper { transition: left .25s ease, margin-left .25s ease; }
+    .topbar .navbar-header { transition: width .25s ease; }
+
+    @media (min-width: 768px) {
+        #main-wrapper.sidebar-hidden .left-sidebar { left: -300px !important; }
+        #main-wrapper.sidebar-hidden .page-wrapper { margin-left: 0 !important; }
+
+        /* topbar saat sidebar disembunyikan: hanya logo kotak */
+        #main-wrapper.sidebar-hidden .topbar .navbar-header { width: 65px !important; }
+        #main-wrapper.sidebar-hidden .topbar .navbar-header .logo-text { display: none !important; }
+    }
+</style>
     @yield('css')
 </head>
 <body>
