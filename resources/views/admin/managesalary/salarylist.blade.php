@@ -2,10 +2,6 @@
 
 @section('content')
 
-    <div id="main-wrapper">
-
-    @include('admin.includes.sidebar')
-
         <div class="page-wrapper">
 
             <div class="page-breadcrumb">
@@ -49,32 +45,39 @@
                                 <div class="table-responsive">
                                     <table id="zero_config" class="table table-striped table-bordered salarylist">
                                         <thead>
-                                        <tr>
-                                            <th>S.N.</th>
-                                            <th>Employee name</th>
-                                            <th>Designation type</th>
-                                            <th>Working days</th>
-                                            <th>Tax %</th>
-                                            <th>Gross salary</th>
-                                            <th>Action</th>
-                                        </tr>
+                                            <tr>
+                                                <th>S.N.</th>
+                                                <th>Employee name</th>
+                                                <th>Designation type</th>
+                                                <th>Period</th>
+                                                <th>Base salary</th>
+                                                <th>Deductions</th>
+                                                <th>Net salary</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
                                         </thead>
                                         <tbody>
-                                        @foreach($users as $user)
+                                        @foreach($payrolls as $payroll)
                                             <tr>
-                                                <td>{{$loop -> index+1 }}</td>
-                                                <td>{{$user ->employee_name }}</td>
-                                                <td>{{$user ->designation_type }}</td>
-                                                <td>{{$user->working_days}}</td>
-                                                <td>{{$user->tax}}</td>
-                                                <td>{{$user->gross_salary}}</td>
+                                                <td>{{ $loop->iteration }}</td>
+                                                <td>{{ optional($payroll->employee)->username }}</td>
+                                                <td>{{ optional($payroll->designation)->designation_type }}</td>
+                                                <td>{{ $payroll->period_label }}</td>
+                                                <td>{{ number_format($payroll->base_salary, 2) }}</td>
+                                                <td>{{ number_format($payroll->leave_deduction + $payroll->tax_amount + $payroll->advance_deduction, 2) }}</td>
+                                                <td>{{ number_format($payroll->net_salary, 2) }}</td>
                                                 <td>
-                                                        {{--<a href="" class="btn btn-sm btn-dark">Edit</a>--}}
-                                                        <a href="{{route('managesalary.makepayment')}}" class="btn btn-sm btn-danger">Generate payslip</a>
+                                                    <span class="badge badge-{{ $payroll->status === 'paid' ? 'success' : 'warning' }}">
+                                                        {{ ucfirst($payroll->status) }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <a href="{{ route('managesalary.payslip', $payroll->id) }}" class="btn btn-sm btn-danger">Payslip</a>
                                                 </td>
                                             </tr>
-                                        </tbody>
                                         @endforeach
+                                        </tbody>
                                     </table>
                                     {{--{{ $sallists->links() }}--}}
                                 </div>
@@ -102,6 +105,5 @@
             </footer>
 
         </div>
-    </div>
-
+        
 @endsection

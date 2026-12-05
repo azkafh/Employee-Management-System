@@ -2,105 +2,120 @@
 
 namespace App\Http\Controllers;
 
-use Brian2694\Toastr\Facades\Toastr;
-use App\Advancepayment;
 use App\Designation;
-use App\Managesalary;
-use App\Salary;
+use App\Http\Requests\StoreAdvanceRequest;
+use App\Http\Requests\StorePayrollRequest;
+use App\Advancepayment;
+use App\Payroll;
+use App\Services\ManagesalaryService;
+use App\Services\PayrollService;
 use App\User;
-use App\Leave;
-use function foo\func;
+use Brian2694\Toastr\Facades\Toastr;
+use Carbon\Carbon;
+use DomainException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use DB;
+
 class ManagesalaryController extends Controller
 {
+    private $salaryService;
+    private $payrollService;
 
-    public function __construct()
+    public function __construct(ManagesalaryService $salaryService, PayrollService $payrollService)
     {
-        $this->middleware('auth');
+        $this->middleware(['auth', 'can:isAdmin']);
+        $this->salaryService  = $salaryService;
+        $this->payrollService = $payrollService;
     }
 
     public function index()
     {
         $users = User::all();
-        return view('admin.managesalary.index',compact('users'));
+        return view('admin.managesalary.index', compact('users'));
     }
 
-    public function detail(Request $request,$id)
+    public function detail(Request $request, $id)
     {
+        $user = User::findOrFail($id);
 
-//        if($request->startdate){
-//            $advance=Advancepayment::where('date',$request->startdate)->get();
-//        }else{
-//            $advance = Advancepayment::all();
-//        }
-
-        $from = $request->input('startdate');
-        $to = $request->input('enddate');
-        if ( empty($to) && empty($from) ) {
-            $advance = Advancepayment::where('employee_id','=',$id)->get() ;
-        } elseif ( empty($to) && ! empty($from) ) {
-            $advance = Advancepayment::where('date', $from)->where('employee_id','=',$id);
-        } else {
-            $advance = Advancepayment::whereBetween('date', [$from, $to])->where('employee_id','=',$id)->get();
-        }
-//        dd($advance);
-        $designation = Designation::find($id);
-        if(!$designation){
+        $designation = Designation::where('employee_id', $id)->first();
+        if (!$designation) {
             return redirect(route('designation.create'));
         }
 
-//advance payment calculation
-        $advancePayment=Advancepayment::where('employee_id',$id)->select(DB::raw("SUM(amount) as total"))->first();
-        $des = $designation -> designation_type;
-        $user=User::find($id);
-        $amt = $user->salary;
-        $employee_name = $designation -> userss->username;
+        list($year, $month) = $this->resolvePeriod($request->input('period'));
 
-//To count the leaves of the employee
-//where('employee_id',$id) -> employee_id is from leaves db and $id is from detail(Request $request,$id)
-        $total_leaves=Leave::where('employee_id',$id)->where('is_approved',1)->count();
-        return view('admin.managesalary.detail',compact('amt','des','employee_name','user','advance','advancePayment','total_leaves'));
+        return view('admin.managesalary.detail', [
+            'user'          => $user,
+            'employee_name' => $user->username,
+            'des'           => $designation->designation_type,
+            'period'        => sprintf('%04d-%02d', $year, $month),
+            'result'        => $this->payrollService->calculateFor($user, $year, $month),
+            'payroll'       => Payroll::where('employee_id', $id)->forPeriod($year, $month)->first(),
+            'advance'       => $this->salaryService->getAdvancePayments(
+                $id,
+                $request->input('startdate'),
+                $request->input('enddate')
+            ),
+        ]);
     }
 
     public function salarylist()
     {
-        $users = Managesalary::all();
-        return view('admin.managesalary.salarylist',compact('users'));
+        $payrolls = Payroll::with(['employee', 'designation'])
+            ->orderBy('period_year', 'desc')
+            ->orderBy('period_month', 'desc')
+            ->orderBy('id', 'desc')
+            ->get();
+
+        return view('admin.managesalary.salarylist', compact('payrolls'));
     }
 
-    public function store(Request $request)
+    public function store(StorePayrollRequest $request)
     {
-        $users = new Managesalary();
-        $users -> employee_name = $request -> employee_name;
-        $users -> designation_type = $request -> employee_designation;
-        $users -> working_days = $request -> working_days;
-        $users -> tax = $request -> tax_deduction;
-        $users -> gross_salary = $request -> gross_salary;
-        $users -> save();
-        return redirect()->route('managesalary.salarylist');
+        $employee = User::findOrFail($request->employee_id);
+        list($year, $month) = $this->resolvePeriod($request->period);
+
+        try {
+            $payroll = $this->payrollService->generate($employee, $year, $month);
+        } catch (DomainException $e) {
+            Toastr::error($e->getMessage(), 'Error');
+            return redirect()->route('managesalary.detail', [$employee->id, 'period' => $request->period]);
+        }
+
+        Toastr::success('Payroll generated!', 'Success');
+        return redirect()->route('managesalary.payslip', $payroll->id);
     }
 
-    public function makepayment()
+    public function payslip($id)
     {
-        return view('admin.managesalary.makepayment');
+        $payroll = Payroll::with(['employee', 'designation'])->findOrFail($id);
+        return view('admin.managesalary.payslip', compact('payroll'));
     }
 
-    public function makeAdvance(Request $request)
+    public function markPaid($id)
     {
-        $salaries = new Advancepayment();
-        $salaries -> employee_id = $request -> employee_id;
-        $salaries -> date = $request -> date;
-        $salaries -> amount = $request -> amount;
-        $salaries -> save();
-        Toastr::success('Advance payment successfully done!','Success');
-//        \Session::flash('alert-success','New record created successfully');
-        return redirect()->route('managesalary.detail', $request->employee_id)->with('msg','New record created successfully');
+        $payroll = Payroll::findOrFail($id);
+        $this->payrollService->markPaid($payroll);
+
+        Toastr::success('Payroll marked as paid.', 'Success');
+        return redirect()->route('managesalary.payslip', $payroll->id);
     }
 
-    public function search(Request $request){
-        $data =User::where('username', 'LIKE',"%{$request->search}%")->paginate();
-        return redirect()->route('managesalary.detail');
+    public function makeAdvance(StoreAdvanceRequest $request)
+    {
+        Advancepayment::create($request->validated());
+
+        Toastr::success('Advance payment successfully done!', 'Success');
+        return redirect()->route('managesalary.detail', $request->employee_id);
+    }
+
+    private function resolvePeriod($value)
+    {
+        if (!preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', (string) $value, $m)) {
+            $now = Carbon::now();
+            return [$now->year, $now->month];
+        }
+
+        return [(int) $m[1], (int) $m[2]];
     }
 }

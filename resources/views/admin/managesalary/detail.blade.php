@@ -42,7 +42,6 @@
             }
         }
     </style>
-    @include('admin.includes.sidebar')
 
     <div class="page-wrapper">
         @if ($errors->any())
@@ -81,6 +80,10 @@
                             <div class="card-body">
                                 <h4 class="card-title">Search</h4>
                                 <div class="form-group">
+                                    <strong>Payroll period</strong>
+                                    <input type="month" name="period" value="{{ $period }}" class="form-control" style="width:30%;">
+                                </div>
+                                <div class="form-group">
                                     <!-- Date Picker -->
                                     <div class="input-group date " id="startDate">
                                         <strong>From</strong>
@@ -113,102 +116,60 @@
             <div class="row ">
                 <div class="col-md-6">
                     <div class="card">
-                        <form action="{{route('managesalary.store')}}" method="post" class="form-horizontal">
+                        <form action="{{ route('managesalary.store') }}" method="post" class="form-horizontal">
                             @csrf
-                            <h4 class="card-title managesalary">Manage salary</h4>
+                            <input type="hidden" name="employee_id" value="{{ $user->id }}">
+                            <input type="hidden" name="period" value="{{ $period }}">
+
+                            <h4 class="card-title managesalary">Manage salary ({{ $period }})</h4>
                             <dl class="row employeedetails">
                                 <dt class="col-sm-5">Employee name:</dt>
-                                <dd class="col-sm-7" name="employee_name" id="employee_name"><strong>{{$employee_name}}</strong></dd>
+                                <dd class="col-sm-7"><strong>{{ $employee_name }}</strong></dd>
 
                                 <dt class="col-sm-5">Employee designation:</dt>
-                                <dd class="col-sm-7" name="employee_designation" id="employee_designation">{{$des}}</dd>
+                                <dd class="col-sm-7">{{ $des }}</dd>
 
-                                <dt class="col-sm-5">Employee Salary:</dt>
-                                <dd class="col-sm-7" name="employee_salary" id="employee_salary">{{$amt}}</dd>
+                                <dt class="col-sm-5">Base salary:</dt>
+                                <dd class="col-sm-7">{{ number_format($result['base_salary'], 2) }}</dd>
 
-                                <dt class="col-sm-5">Employee leave:</dt>
-                                <dd class="col-sm-7" name="leave_count" id="leave_count">{{$total_leaves}}</dd>
+                                <dt class="col-sm-5">Leave ({{ $result['leave_days'] }} days):</dt>
+                                <dd class="col-sm-7">- {{ number_format($result['leave_deduction'], 2) }}</dd>
 
-                                <dt class="col-sm-5">Tax (1%): </dt>
-                                <dd class="col-sm-7" name="tax" id="tax"></dd>
+                                <dt class="col-sm-5">Tax ({{ $result['tax_rate'] * 100 }}%):</dt>
+                                <dd class="col-sm-7">- {{ number_format($result['tax_amount'], 2) }}</dd>
 
                                 <dt class="col-sm-5">Advance payment:</dt>
-                                <dd class="col-sm-7" name="advance" id="advance">{{$advancePayment->total}} </dd>
+                                <dd class="col-sm-7">- {{ number_format($result['advance_deduction'], 2) }}</dd>
 
-                                <dt class="col-sm-5">Total:</dt>
-                                <dd class="col-sm-7" name="total" id="grand-total"> </dd>
-
+                                <dt class="col-sm-5">Net salary:</dt>
+                                <dd class="col-sm-7"><strong>{{ number_format($result['net_salary'], 2) }}</strong></dd>
                             </dl>
-                            {{--<hr>--}}
-
-                            <script>
-                                calculate();
-                                function calculate(){
-                                    var total_salary=$('#employee_salary').text();
-                                    var per_day_amount=total_salary/30;
-                                    var leave_day=$('#leave_count').text();
-                                    var leave_amount= per_day_amount*leave_day;
-                                    var tax_percentage=1;
-                                    var tax_amount=total_salary*tax_percentage/100;
-                                    var advance_payment=$('#advance').text();
-                                    var grand_total=total_salary-leave_amount-tax_amount-advance_payment;
-                                    $('#tax').text(tax_amount);
-                                    $('#grand-total').text(grand_total);
-                                    // console.log(grand_total);
-                                }
-                            </script>
                             <hr>
-
-                            {{--<div class="card-body">--}}
-                                {{--<h4 class="card-title">Working days</h4>--}}
-                                {{--<div class="form-group row">--}}
-                                    {{--<label for="lname" class="col-sm-3 text-right control-label col-form-label">Total number of working days</label>--}}
-                                    {{--<div class="col-sm-5">--}}
-                                        {{--<input type="text" name="working_days" id="days" value="30" class="form-control">--}}
-                                    {{--</div>--}}
-                                {{--</div>--}}
-                                {{--<div class="form-group row">--}}
-                                    {{--<label for="fname" class="col-sm-3 text-right control-label col-form-label">Rate per day</label>--}}
-                                    {{--<div class="col-sm-5">--}}
-                                        {{--<input type="number" name="rate_per_day" id="rates" class="form-control" placeholder="Rate per day">--}}
-                                    {{--</div>--}}
-                                {{--</div>--}}
-
-                                {{--<div class="form-group row">--}}
-                                    {{--<label for="fname" class="col-sm-3 text-right control-label col-form-label">Gross pay</label>--}}
-                                    {{--<div class="col-sm-5">--}}
-                                        {{--<input type="number" name="gross_pay" id="salary" class="form-control" placeholder="Gross pay">--}}
-                                    {{--</div>--}}
-                                {{--</div>--}}
-                            {{--</div>--}}
-
-                            {{--<hr><hr>--}}
-
-                            {{--<div class="card-body">--}}
-                                {{--<h4 class="card-title">Deductions</h4>--}}
-                                {{--<div class="form-group row">--}}
-                                    {{--<label for="lname" class="col-sm-3 text-right control-label col-form-label">Tax %</label>--}}
-                                    {{--<div class="col-sm-5">--}}
-                                        {{--<input type="text" name="tax_deduction"   class="form-control" value="" placeholder="Tax deduction">--}}
-                                    {{--</div>--}}
-                                {{--</div>--}}
-                            {{--</div>--}}
-
-                            {{--<hr><hr>--}}
-
-
-
-                            {{--<div class="border-top no-print">--}}
-                                {{--<div class="card-body">--}}
-                                    {{--<button type="submit" class="btn btn-dark">Apply</button>--}}
-                                    {{--<a href="{{route('managesalary')}}" class="btn btn-md btn-danger">Back</a>--}}
-                                {{--</div>--}}
-                            {{--</div>--}}
+                            
+                            <div class="border-top no-print">
+                                <div class="card-body">
+                                    @if($payroll && $payroll->status === \App\Payroll::STATUS_PAID)
+                                        <span class="badge badge-success">Paid</span>
+                                        <a href="{{ route('managesalary.payslip', $payroll->id) }}" class="btn btn-md btn-dark">View payslip</a>
+                                    @else
+                                        <button type="submit" class="btn btn-dark">
+                                            {{ $payroll ? 'Regenerate payroll' : 'Generate payroll' }}
+                                        </button>
+                                        @if($payroll)
+                                            <a href="{{ route('managesalary.payslip', $payroll->id) }}" class="btn btn-md btn-dark">View draft payslip</a>
+                                        @endif
+                                    @endif
+                                    <a href="{{ route('managesalary') }}" class="btn btn-md btn-danger">Back</a>
+                                </div>
+                            </div>
                         </form>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="card">
+                        @foreach($errors->all() as $e)
+                        <div class="alert alert-danger m-2">{{ $e }}</div>
+                        @endforeach
 
 
                         <form action="{{route('managesalary.makeadvance')}}" method="post" class="form-horizontal advance-pay">
@@ -251,39 +212,20 @@
                                 </thead>
                                 <tbody>
                                 @foreach($advance as $advances)
-                                    <tr>
-                                        <td>{{$loop -> index+1 }}</td>
-                                        <td>{{$advances ->date }}</td>
-                                        <td>{{$advances ->amount }}</td>
-                                        <td class="no-print">Edit</td>
-                                    </tr>
-                                </tbody>
+                                <tr>
+                                    <td>{{ $loop->index + 1 }}</td>
+                                    <td>{{ $advances->date }}</td>
+                                    <td>{{ $advances->amount }}</td>
+                                    <td class="no-print">Edit</td>
+                                </tr>
                                 @endforeach
+                                </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
-
-            <script>
-                 $('#rates').keyup(function(){
-                     var days_worked = $('#days').val();
-                     var rate_per_day = $(this).val();
-                     var total_gross_salary = days_worked * rate_per_day;
-                     $('#salary').val(total_gross_salary);
-                 })
-
-
-                $('#tax').keyup(function(){
-                    var tax = $(this).val();
-                    var salary = $('#salary').val();
-                    var tax_amount = salary * tax/100;
-                    var total_netpay = salary - tax_amount;
-                    $('#net_pay').val(total_netpay);
-                })
-            </script>
 
             {{--datatable--}}
             <script>
