@@ -2,6 +2,7 @@
 
 namespace App;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 class Payroll extends Model
@@ -28,5 +29,15 @@ class Payroll extends Model
     public function scopeForPeriod($query, $year, $month)
     {
         return $query->where('period_year', $year)->where('period_month', $month);
+    }
+
+    public function designation()
+    {
+        return $this->hasOne('App\Designation', 'employee_id', 'employee_id');
+    }
+    
+    public function getPeriodLabelAttribute()
+    {
+        return Carbon::create($this->period_year, $this->period_month, 1)->format('M Y');
     }
 }
