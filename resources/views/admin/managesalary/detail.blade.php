@@ -209,6 +209,9 @@
                 </div>
                 <div class="col-md-6">
                     <div class="card">
+                        @foreach($errors->all() as $e)
+                        <div class="alert alert-danger m-2">{{ $e }}</div>
+                        @endforeach
 
 
                         <form action="{{route('managesalary.makeadvance')}}" method="post" class="form-horizontal advance-pay">

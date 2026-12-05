@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Brian2694\Toastr\Facades\Toastr;
+use App\Http\Requests\StoreAdvanceRequest;
 use App\Advancepayment;
 use App\Designation;
 use App\Managesalary;
@@ -16,7 +17,7 @@ class ManagesalaryController extends Controller
 
     public function __construct(ManagesalaryService $salaryService)
     {
-        $this->middleware('auth');
+        $this->middleware(['auth', 'can:isAdmin']);
         $this->salaryService = $salaryService;
     }
 
@@ -28,32 +29,27 @@ class ManagesalaryController extends Controller
 
     public function detail(Request $request, $id)
     {
+        $user = User::findOrFail($id);
+        
+        $designation = Designation::where('employee_id', $id)->first();
+        if (!$designation) {
+            return redirect(route('designation.create'));
+        }
+        
         $advance = $this->salaryService->getAdvancePayments(
             $id,
             $request->input('startdate'),
             $request->input('enddate')
         );
-
-        $designation = Designation::find($id);
-        if (!$designation) {
-            return redirect(route('designation.create'));
-        }
-
-        $advancePayment  = $this->salaryService->getTotalAdvance($id);
-        $designationType = $designation->designation_type;
-        $user            = User::find($id);
-        $salary          = $user->salary;
-        $employeeName    = $designation->userss->username;
-        $totalLeaves     = $this->salaryService->countApprovedLeaves($id);
-
+        
         return view('admin.managesalary.detail', [
-            'amt'            => $salary,
-            'des'            => $designationType,
-            'employee_name'  => $employeeName,
+            'amt'            => $user->salary,
+            'des'            => $designation->designation_type,
+            'employee_name'  => $user->username,
             'user'           => $user,
             'advance'        => $advance,
-            'advancePayment' => $advancePayment,
-            'total_leaves'   => $totalLeaves,
+            'advancePayment' => $this->salaryService->getTotalAdvance($id),
+            'total_leaves'   => $this->salaryService->countApprovedLeaves($id),
         ]);
     }
 
@@ -81,21 +77,11 @@ class ManagesalaryController extends Controller
         return view('admin.managesalary.makepayment');
     }
 
-    public function makeAdvance(Request $request)
+    public function makeAdvance(StoreAdvanceRequest $request)
     {
-        $advancePayment = new Advancepayment();
-        $advancePayment->forceFill([
-            'employee_id' => $request->employee_id,
-            'date'        => $request->date,
-            'amount'      => $request->amount,
-        ])->save();
+        Advancepayment::create($request->validated());
+        
         Toastr::success('Advance payment successfully done!', 'Success');
-        return redirect()->route('managesalary.detail', $request->employee_id)
-            ->with('msg', 'New record created successfully!');
-    }
-
-    public function search(Request $request)
-    {
-        return redirect()->route('managesalary.detail');
+        return redirect()->route('managesalary.detail', $request->employee_id);
     }
 }

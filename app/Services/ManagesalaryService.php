@@ -7,22 +7,19 @@ use App\Leave;
 
 class ManagesalaryService
 {
-    const LEAVE_APPROVED = 1;
-
-    public function getAdvancePayments($employeeId, $from, $to)
+    public function getAdvancePayments($employeeId, $from = null, $to = null)
     {
-        if (empty($to) && empty($from)) {
-            return Advancepayment::where('employee_id', $employeeId)->get();
+        $query = Advancepayment::where('employee_id', $employeeId);
+
+        if (!empty($from)) {
+            $query->whereDate('date', '>=', $from);
         }
 
-        if (empty($to)) {
-            return Advancepayment::where('date', $from)
-                ->where('employee_id', $employeeId);
+        if (!empty($to)) {
+            $query->whereDate('date', '<=', $to);
         }
 
-        return Advancepayment::whereBetween('date', [$from, $to])
-            ->where('employee_id', $employeeId)
-            ->get();
+        return $query->orderBy('date')->get();
     }
 
     public function getTotalAdvance($employeeId)
@@ -34,8 +31,8 @@ class ManagesalaryService
 
     public function countApprovedLeaves($employeeId)
     {
-        return Leave::where('employee_id', $employeeId)
-            ->where('is_approved', self::LEAVE_APPROVED)
-            ->count();
+        return (int) Leave::approved()
+            ->where('employee_id', $employeeId)
+            ->sum('days');
     }
 }

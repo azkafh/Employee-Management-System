@@ -105,7 +105,6 @@ Route::group(['middleware' => 'auth'], function (){
     Route::get('managesalary/salarylist',         [ 'as'=>'managesalary.salarylist',           'uses' => 'ManagesalaryController@salarylist']);
     Route::get('managesalary/makepayment',        [ 'as'=>'managesalary.makepayment',               'uses' => 'ManagesalaryController@makepayment']);
     Route::post('managesalary/make-advance',      [ 'as'=>'managesalary.makeadvance',               'uses' => 'ManagesalaryController@makeAdvance']);
-//    Route::post('managesalary/search',            [ 'as'=>'managesalary.search',               'uses' => 'ManagesalaryController@search']);
 
     Route::get('event', ['as'=>'event', 'uses' => 'EventController@event']);
     Route::post('event/store', ['as'=>'event.store', 'uses' => 'EventController@store']);
@@ -124,7 +123,3 @@ Route::group(['middleware' => 'auth'], function (){
 });
 Auth::routes();
 Route::get('/home', 'HomeController@index')->name('home');
-
-
-
-
