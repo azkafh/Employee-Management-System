@@ -49,19 +49,19 @@ class RegisterController extends Controller
     protected function validator(array $data)
     {
         return Validator::make($data, [
-            'username' => ['required', 'string', 'max:255'],
-            'first_name' => ['required'],
-            'last_name' => ['required'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required'],
-            'phone' => ['required'],
-            'address' => ['required'],
-            'gender' => ['required'],
-            'dob' => ['required'],
-            'join_date' => ['required'],
-            'job_type' => ['required'],
-            'city' => ['required'],
-            'age' => ['required'],
+            'username'   => ['required', 'string', 'max:255'],
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name'  => ['required', 'string', 'max:255'],
+            'email'      => ['required', 'string', 'email', 'max:100', 'unique:users'],
+            'password'   => ['required', 'string', 'min:8', 'confirmed'],
+            'phone'      => ['required', 'digits_between:8,15'],
+            'address'    => ['required', 'string', 'max:255'],
+            'gender'     => ['required', 'in:male,female,other'],
+            'dob'        => ['required', 'date', 'before:today'],
+            'join_date'  => ['required', 'date'],
+            'job_type'   => ['required', 'string', 'max:255'],
+            'city'       => ['required', 'string', 'max:255'],
+            'age'        => ['required', 'integer', 'min:1', 'max:120'],
         ]);
     }
 
