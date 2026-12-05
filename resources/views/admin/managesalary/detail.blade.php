@@ -42,7 +42,6 @@
             }
         }
     </style>
-    @include('admin.includes.sidebar')
 
     <div class="page-wrapper">
         @if ($errors->any())
