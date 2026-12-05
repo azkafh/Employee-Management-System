@@ -129,4 +129,24 @@ class ManagesalaryServiceTest extends TestCase
         $this->assertCount(1, $result);
         $this->assertEquals(500000, $result->first()->amount);
     }
+
+    /** @test */
+    public function it_limits_advance_total_to_the_given_period()
+    {
+        $this->makeAdvance('2026-11-10', 500000);
+        $this->makeAdvance('2026-12-02', 300000);
+        
+        $result = $this->service->getTotalAdvance($this->employee->id, 2026, 12);
+
+        $this->assertEquals(300000, $result->total);
+    }
+    
+    /** @test */
+    public function it_limits_leave_days_to_the_given_period()
+    {
+        $this->makeLeave('Sick Leave', '2026-11-01', '2026-11-02', 2, 'Demam', 1);
+        $this->makeLeave('Annual Leave', '2026-12-10', '2026-12-12', 3, 'Liburan', 1);
+        
+        $this->assertEquals(3, $this->service->countApprovedLeaves($this->employee->id, 2026, 12));
+    }
 }

@@ -22,17 +22,25 @@ class ManagesalaryService
         return $query->orderBy('date')->get();
     }
 
-    public function getTotalAdvance($employeeId)
+    public function getTotalAdvance($employeeId, $year = null, $month = null)
     {
-        $total = Advancepayment::where('employee_id', $employeeId)->sum('amount');
-
-        return (object) ['total' => $total];
+        $query = Advancepayment::where('employee_id', $employeeId);
+        
+        if ($year && $month) {
+            $query->whereYear('date', $year)->whereMonth('date', $month);
+        }
+        
+        return (object) ['total' => $query->sum('amount')];
     }
-
-    public function countApprovedLeaves($employeeId)
+    
+    public function countApprovedLeaves($employeeId, $year = null, $month = null)
     {
-        return (int) Leave::approved()
-            ->where('employee_id', $employeeId)
-            ->sum('days');
+        $query = Leave::approved()->where('employee_id', $employeeId);
+        
+        if ($year && $month) {
+            $query->whereYear('date_from', $year)->whereMonth('date_from', $month);
+        }
+        
+        return (int) $query->sum('days');
     }
 }
