@@ -95,13 +95,38 @@ class ManagesalaryServiceTest extends TestCase
     }
 
     /** @test */
-    public function it_counts_only_approved_leaves()
+    public function it_sums_days_of_approved_leaves_only()
     {
         $this->makeLeave('Sick Leave', '2026-11-01', '2026-11-02', 2, 'Demam', 1);
+        $this->makeLeave('Annual Leave', '2026-11-10', '2026-11-12', 3, 'Liburan', 1);
         $this->makeLeave('Casual Leave', '2026-11-05', '2026-11-05', 1, 'Urusan keluarga', 0);
-
-        $approvedCount = $this->service->countApprovedLeaves($this->employee->id);
-
-        $this->assertEquals(1, $approvedCount);
+        
+        $approvedDays = $this->service->countApprovedLeaves($this->employee->id);
+        
+        $this->assertEquals(5, $approvedDays);
+    }
+    
+    /** @test */
+    public function it_filters_advance_payments_with_only_start_date()
+    {
+        $this->makeAdvance('2026-11-10', 500000);
+        $this->makeAdvance('2026-11-15', 300000);
+        
+        $result = $this->service->getAdvancePayments($this->employee->id, '2026-11-12', null);
+        
+        $this->assertCount(1, $result);
+        $this->assertEquals(300000, $result->first()->amount);
+    }
+    
+    /** @test */
+    public function it_filters_advance_payments_with_only_end_date()
+    {
+        $this->makeAdvance('2026-11-10', 500000);
+        $this->makeAdvance('2026-11-15', 300000);
+        
+        $result = $this->service->getAdvancePayments($this->employee->id, null, '2026-11-12');
+        
+        $this->assertCount(1, $result);
+        $this->assertEquals(500000, $result->first()->amount);
     }
 }
