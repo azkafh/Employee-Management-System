@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\DashboardService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 class DashboardController extends Controller
@@ -16,9 +17,15 @@ class DashboardController extends Controller
 
     public function index()
     {
-        $stats   = $this->dashboard->summary();
-        $payroll = Gate::allows('isAdmin') ? $this->dashboard->payrollSummary() : null;
+        if (Gate::allows('isAdmin')) {
+            return view('admin.dashboard.index', [
+                'stats'   => $this->dashboard->summary(),
+                'payroll' => $this->dashboard->payrollSummary(),
+            ]);
+        }
 
-        return view('admin.dashboard.index', compact('stats', 'payroll'));
+        return view('admin.dashboard.employee', [
+            'my' => $this->dashboard->employeeSummary(Auth::user()),
+        ]);
     }
 }

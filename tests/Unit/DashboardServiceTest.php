@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Advancepayment;
 use App\Leave;
+use App\Payroll;
 use App\Services\DashboardService;
 use App\User;
 use Carbon\Carbon;
@@ -17,12 +18,9 @@ class DashboardServiceTest extends TestCase
     protected $service;
     protected $employee;
 
-    protected function setUp(): void
+    private function makeUser()
     {
-        parent::setUp();
-        $this->service = new DashboardService();
-
-        $this->employee = User::forceCreate([
+        return User::forceCreate([
             'username'  => 'tester_' . uniqid(),
             'email'     => uniqid('tester_') . '@example.com',
             'password'  => bcrypt('secret'),
@@ -39,10 +37,17 @@ class DashboardServiceTest extends TestCase
         ]);
     }
 
-    private function makeLeave($from, $to, $approved)
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->service  = new DashboardService();
+        $this->employee = $this->makeUser();
+    }
+
+    private function makeLeave($from, $to, $approved, $employeeId = null)
     {
         return Leave::forceCreate([
-            'employee_id' => $this->employee->id,
+            'employee_id' => $employeeId ?: $this->employee->id,
             'leave_type'  => 'Annual Leave',
             'date_from'   => $from,
             'date_to'     => $to,
@@ -68,13 +73,15 @@ class DashboardServiceTest extends TestCase
     }
 
     /** @test */
-    public function it_counts_pending_leaves()
+    public function it_counts_pending_leaves_with_null_or_zero_but_not_rejected()
     {
         $before = $this->service->summary()['pending_leaves'];
 
         $this->makeLeave('2026-12-20', '2026-12-21', null);
+        $this->makeLeave('2026-12-22', '2026-12-23', 0);
+        $this->makeLeave('2026-12-24', '2026-12-25', 2);
 
-        $this->assertEquals($before + 1, $this->service->summary()['pending_leaves']);
+        $this->assertEquals($before + 2, $this->service->summary()['pending_leaves']);
     }
 
     /** @test */
@@ -95,5 +102,61 @@ class DashboardServiceTest extends TestCase
         ]);
 
         $this->assertEquals($before + 400000, $this->service->payrollSummary()['advance_total']);
+    }
+
+    /** @test */
+    public function employee_summary_contains_only_the_employees_own_leaves()
+    {
+        $other = $this->makeUser();
+        $today = Carbon::today()->toDateString();
+
+        $this->makeLeave($today, $today, 1);
+        $this->makeLeave($today, $today, 1, $other->id);
+
+        $my = $this->service->employeeSummary($this->employee);
+
+        $this->assertTrue($my['on_leave_today']);
+        $this->assertCount(1, $my['recent_leaves']);
+        $this->assertEquals($this->employee->id, $my['recent_leaves']->first()->employee_id);
+    }
+
+    /** @test */
+    public function it_maps_the_leave_status_codes_used_by_the_leave_module()
+    {
+        $this->makeLeave('2026-12-01', '2026-12-01', 1);
+        $this->makeLeave('2026-12-02', '2026-12-02', 2);
+        $this->makeLeave('2026-12-03', '2026-12-03', null);
+        $this->makeLeave('2026-12-04', '2026-12-04', 0);
+
+        $statuses = $this->service->employeeSummary($this->employee)['recent_leaves']
+            ->pluck('status', 'date_from')->all();
+
+        $this->assertEquals('approved', $statuses['2026-12-01']);
+        $this->assertEquals('rejected', $statuses['2026-12-02']);
+        $this->assertEquals('pending',  $statuses['2026-12-03']);
+        $this->assertEquals('pending',  $statuses['2026-12-04']);
+    }
+
+    /** @test */
+    public function it_reports_the_employees_payroll_for_the_current_month()
+    {
+        $now = Carbon::now();
+        $this->assertNull($this->service->employeeSummary($this->employee)['payroll']);
+
+        Payroll::forceCreate([
+            'employee_id'  => $this->employee->id,
+            'period_year'  => $now->year,
+            'period_month' => $now->month,
+            'base_salary'  => 5000000,
+            'tax_rate'     => 0.01,
+            'tax_amount'   => 50000,
+            'net_salary'   => 4950000,
+            'status'       => Payroll::STATUS_PAID,
+            'paid_at'      => $now,
+        ]);
+
+        $payroll = $this->service->employeeSummary($this->employee)['payroll'];
+
+        $this->assertEquals(Payroll::STATUS_PAID, $payroll->status);
     }
 }
