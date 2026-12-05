@@ -99,12 +99,13 @@ Route::group(['middleware' => 'auth'], function (){
     Route::post('total-leave/update/{id}',  [ 'as'=>'total-leave.update',       'uses' => 'TotalLeaveController@update']);
     Route::get('total-leave/delete/{id}',   [ 'as'=>'total-leave.delete',       'uses' => 'TotalLeaveController@delete']);
 
-    Route::get('managesalary',                    [ 'as'=>'managesalary',                   'uses' => 'ManagesalaryController@index']);
-    Route::get('managesalary/detail/{id}',        [ 'as'=>'managesalary.detail',           'uses' => 'ManagesalaryController@detail']);
-    Route::post('managesalary/store',             [ 'as'=>'managesalary.store',           'uses' => 'ManagesalaryController@store']);
-    Route::get('managesalary/salarylist',         [ 'as'=>'managesalary.salarylist',           'uses' => 'ManagesalaryController@salarylist']);
-    Route::get('managesalary/makepayment',        [ 'as'=>'managesalary.makepayment',               'uses' => 'ManagesalaryController@makepayment']);
-    Route::post('managesalary/make-advance',      [ 'as'=>'managesalary.makeadvance',               'uses' => 'ManagesalaryController@makeAdvance']);
+    Route::get('managesalary',                    ['as' => 'managesalary',            'uses' => 'ManagesalaryController@index']);
+    Route::get('managesalary/detail/{id}',        ['as' => 'managesalary.detail',     'uses' => 'ManagesalaryController@detail']);
+    Route::post('managesalary/store',             ['as' => 'managesalary.store',      'uses' => 'ManagesalaryController@store']);
+    Route::get('managesalary/salarylist',         ['as' => 'managesalary.salarylist', 'uses' => 'ManagesalaryController@salarylist']);
+    Route::get('managesalary/payslip/{id}',       ['as' => 'managesalary.payslip',    'uses' => 'ManagesalaryController@payslip']);
+    Route::post('managesalary/payslip/{id}/pay',  ['as' => 'managesalary.pay',        'uses' => 'ManagesalaryController@markPaid']);
+    Route::post('managesalary/make-advance',      ['as' => 'managesalary.makeadvance','uses' => 'ManagesalaryController@makeAdvance']);
 
     Route::get('event', ['as'=>'event', 'uses' => 'EventController@event']);
     Route::post('event/store', ['as'=>'event.store', 'uses' => 'EventController@store']);
