@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\City;
 use App\Employee;
-use App\Salary;
 use Gate;
 use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Http\Request;
@@ -36,8 +35,7 @@ class EmployeeController extends Controller
             abort(401);
         }
         $empcities = City::all();
-        $salamounts = Salary::all();
-        return view('admin.employee.create',compact('empcities','salamounts'));
+        return view('admin.employee.create', compact('empcities'));
     }
 
     /**

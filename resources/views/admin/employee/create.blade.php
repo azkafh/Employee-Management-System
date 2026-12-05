@@ -119,11 +119,7 @@
                                 <div class="form-group row">
                                     <label for="lname" class="col-sm-3 text-right control-label col-form-label">Salary</label>
                                     <div class="col-sm-9">
-                                        <select type="text" name="salary" class="form-control" id="lname" placeholder="Salary">
-                                            @foreach($salamounts as $salamount)
-                                                <option>{{$salamount -> salary_amount}}</option>
-                                            @endforeach
-                                        </select>
+                                        <input type="number" name="salary" class="form-control" placeholder="Salary">
                                     </div>
                                 </div>
 
