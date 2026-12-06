@@ -4,18 +4,26 @@ namespace App\Http\Controllers;
 
 use App\User;
 use Brian2694\Toastr\Facades\Toastr;
-use Gate;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
+    public function __construct()
+    {
+        // Every action in this controller is admin-only.
+        $this->middleware(function ($request, $next) {
+            if (!Gate::allows('isAdmin')) {
+                abort(403);
+            }
+            return $next($request);
+        });
+    }
+
     public function index()
     {
-        if(!Gate::allows('isAdmin')){
-            abort(401);
-        }
         $users = User::withCount(['leave', 'leave as approve_leave_count' => function($query){
             $query->where('is_approved',true);
         }])->paginate(15);
@@ -25,18 +33,11 @@ class UserController extends Controller
 
     public function create()
     {
-        if(!Gate::allows('isAdmin')){
-            abort(401);
-        }
         return view('admin.user.create');
     }
 
     public function store(Request $request)
     {
-        if(!Gate::allows('isAdmin')){
-            abort(401);
-        }
-
         $request->validate([
             'username'  => 'required|string|max:255',
             'image'     => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -46,6 +47,7 @@ class UserController extends Controller
             'role'      => 'required|in:admin,employee',
             'password'  => 'required|string|min:8',
             'status'    => 'nullable|in:0,1',
+            'salary'    => 'nullable|integer|min:0',
             'phone'     => 'required|digits_between:8,15',
             'address'   => 'required|string|max:255',
             'gender'    => 'required|in:male,female,other',
@@ -65,6 +67,7 @@ class UserController extends Controller
         $user->email      = $request->email;
         $user->password   = Hash::make($request->password);
         $user->status     = $request->status === null ? 1 : (int) $request->status;
+        $user->salary     = $request->salary;
         $user->phone      = $request->phone;
         $user->address    = $request->address;
         $user->gender     = $request->gender;
@@ -81,19 +84,12 @@ class UserController extends Controller
 
     public function edit($id)
     {
-        if(!Gate::allows('isAdmin')){
-            abort(401);
-        }
         $user = User::findOrFail($id);
         return view('admin.user.edit',compact('user'));
     }
 
     public function update(Request $request, $id)
     {
-        if(!Gate::allows('isAdmin')){
-            abort(401);
-        }
-
         $request->validate([
             'username'  => 'required|string|max:255',
             'image'     => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -136,19 +132,14 @@ class UserController extends Controller
 
     public function delete($id)
     {
-        if(!Gate::allows('isAdmin')){
-            abort(401);
-        }
         $user = User::findOrFail($id);
         $user->delete();
         Toastr::error('Employee successfully deleted!','Deleted');
         return redirect()->route('user');
     }
 
-    public function search(Request $request){
-        if(!Gate::allows('isAdmin')){
-            abort(403);
-        }
+    public function search(Request $request)
+    {
         $users = User::where('username', 'LIKE', "%{$request->search}%")->paginate();
         return view('admin.user.index', compact('users'));
     }

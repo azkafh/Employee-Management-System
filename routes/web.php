@@ -24,7 +24,7 @@ Route::group(['middleware' => 'auth'], function (){
     Route::get('user',                   [ 'as'=>'user',                 'uses' => 'UserController@index']);
     Route::get('user/create',            [ 'as'=>'user.create',          'uses' => 'UserController@create']);
     Route::post('user/store',            [ 'as'=>'user.store',           'uses' => 'UserController@store']);
-    Route::get('user/view/{id}',         [ 'as'=>'user.view',            'uses' => 'UserController@view']);
+    #Route::get('user/view/{id}',         [ 'as'=>'user.view',            'uses' => 'UserController@view']);
     Route::get('user/edit/{id}',         [ 'as'=>'user.edit',            'uses' => 'UserController@edit']);
     Route::post('user/update/{id}',           [ 'as'=>'user.update',     'uses' => 'UserController@update']);
     Route::get('user/delete/{id}',       [ 'as'=>'user.delete',          'uses' => 'UserController@delete']);

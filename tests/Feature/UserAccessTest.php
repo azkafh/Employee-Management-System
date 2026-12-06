@@ -28,28 +28,60 @@ class UserAccessTest extends TestCase
         ]);
     }
 
+    public function adminOnlyRoutes()
+    {
+        return [
+            'list'   => ['get',  '/user'],
+            'create' => ['get',  '/user/create'],
+            'store'  => ['post', '/user/store'],
+            'edit'   => ['get',  '/user/edit/{id}'],
+            'update' => ['post', '/user/update/{id}'],
+            'delete' => ['get',  '/user/delete/{id}'],
+            'search' => ['get',  '/user/search?search=a'],
+        ];
+    }
+
     public function test_guest_is_redirected_to_login_on_user_search()
     {
         $this->get('/user/search?search=a')->assertRedirect('/login');
     }
 
-    public function test_employee_cannot_search_users()
+    /**
+     * @dataProvider adminOnlyRoutes
+     */
+    public function test_employee_is_forbidden_on_admin_routes($method, $uri)
     {
         $employee = $this->makeUser('employee');
+        $target   = $this->makeUser('admin');
 
         $this->actingAs($employee)
-            ->get('/user/search?search=a')
+            ->call($method, str_replace('{id}', $target->id, $uri))
             ->assertStatus(403);
+
+        $this->assertNotNull(User::find($target->id), 'an employee must never be able to delete a user');
     }
 
     public function test_admin_can_search_users()
     {
-        $admin = $this->makeUser('admin');
-
-        $this->actingAs($admin)
+        $this->actingAs($this->makeUser('admin'))
             ->get('/user/search?search=a')
             ->assertStatus(200)
             ->assertViewIs('admin.user.index')
             ->assertViewHas('users');
+    }
+
+    public function test_admin_can_open_user_list_with_correct_title()
+    {
+        $response = $this->actingAs($this->makeUser('admin'))->get('/user');
+
+        $response->assertStatus(200)->assertViewIs('admin.user.index');
+        $this->assertEquals(0, substr_count($response->getContent(), 'Admin Manager'));
+    }
+
+    public function test_admin_can_open_create_user_page()
+    {
+        $this->actingAs($this->makeUser('admin'))
+            ->get('/user/create')
+            ->assertStatus(200);
     }
 }

@@ -18,7 +18,7 @@
         <div class="page-breadcrumb">
             <div class="row">
                 <div class="col-12 d-flex no-block align-items-center">
-                    <h4 class="page-title">Admin Manager</h4>
+                    <h4 class="page-title">User Management</h4>
                     <div class="ml-auto text-right">
                         <nav aria-label="breadcrumb">
                             <ol class="breadcrumb">
@@ -102,6 +102,13 @@
                                             <option value="1" {{ old('status') === '0' ? '' : 'selected' }}>Active</option>
                                             <option value="0" {{ old('status') === '0' ? 'selected' : '' }}>Inactive</option>
                                         </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="salary" class="col-sm-3 text-right control-label col-form-label">Base salary</label>
+                                    <div class="col-sm-9">
+                                        <input type="number" name="salary" class="form-control" id="salary" min="0" placeholder="Monthly base salary" value="{{ old('salary') }}">
                                     </div>
                                 </div>
 

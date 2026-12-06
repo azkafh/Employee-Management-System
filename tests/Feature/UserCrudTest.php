@@ -107,7 +107,7 @@ class UserCrudTest extends TestCase
     {
         $this->actingAs($this->makeUser('employee'))
             ->post('/user/store', $this->formData())
-            ->assertStatus(401);
+            ->assertStatus(403);
     }
 
     public function test_update_without_new_image_keeps_existing_image()

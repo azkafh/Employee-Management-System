@@ -13,10 +13,6 @@
     <title>Admin Dashboard</title>
     <!-- Custom CSS -->
     <link href="{{asset('admin-panel/dist/css/style.min.css')}}" rel="stylesheet">
-
-    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
-    <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
-    <![endif]-->
 </head>
 
 <body>
@@ -33,17 +29,21 @@
                 <div class="text-center p-t-20 p-b-20">
                     <span class="db"><img src="{{asset('admin-panel/assets/images/logo.png')}}" alt="logo" /></span>
                 </div>
-                <!-- Form -->
-                {{--<form class="form-horizontal m-t-20" id="loginform" action="index.html">--}}
-                    <form method="POST" action="{{ route('login') }}">
-                        @csrf
+
+                @if (session('status'))
+                    <div class="alert alert-success" role="alert">{{ session('status') }}</div>
+                @endif
+
+                <!-- Login form -->
+                <form method="POST" action="{{ route('login') }}">
+                    @csrf
                     <div class="row p-b-30">
                         <div class="col-12">
                             <div class="input-group mb-3">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text bg-success text-white" id="basic-addon1"><i class="ti-user"></i></span>
                                 </div>
-                                <input type="email" name="email" class="form-control form-control-lg{{ $errors->has('email') ? ' is-invalid' : '' }}" placeholder="Email" aria-label="Username" aria-describedby="basic-addon1" required="">
+                                <input type="email" name="email" value="{{ old('email') }}" class="form-control form-control-lg{{ $errors->has('email') ? ' is-invalid' : '' }}" placeholder="Email" aria-label="Email" aria-describedby="basic-addon1" required>
                                 @if ($errors->has('email'))
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $errors->first('email') }}</strong>
@@ -54,12 +54,16 @@
                                 <div class="input-group-prepend">
                                     <span class="input-group-text bg-warning text-white" id="basic-addon2"><i class="ti-pencil"></i></span>
                                 </div>
-                                <input type="password" name="password" class="form-control form-control-lg{{ $errors->has('password') ? ' is-invalid' : '' }}" placeholder="Password" aria-label="Password" aria-describedby="basic-addon1" required="">
+                                <input type="password" name="password" class="form-control form-control-lg{{ $errors->has('password') ? ' is-invalid' : '' }}" placeholder="Password" aria-label="Password" aria-describedby="basic-addon2" required>
                                 @if ($errors->has('password'))
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $errors->first('password') }}</strong>
                                     </span>
                                 @endif
+                            </div>
+                            <div class="form-check text-white">
+                                <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
+                                <label class="form-check-label" for="remember">Remember me</label>
                             </div>
                         </div>
                     </div>
@@ -75,25 +79,25 @@
                     </div>
                 </form>
             </div>
+
             <div id="recoverform">
                 <div class="text-center">
                     <span class="text-white">Enter your e-mail address below and we will send you instructions how to recover a password.</span>
                 </div>
                 <div class="row m-t-20">
-                    <!-- Form -->
-                    <form class="col-12" action="index.html">
-                        <!-- email -->
+                    <!-- Recover form -->
+                    <form class="col-12" method="POST" action="{{ route('password.email') }}">
+                        @csrf
                         <div class="input-group mb-3">
                             <div class="input-group-prepend">
-                                <span class="input-group-text bg-danger text-white" id="basic-addon1"><i class="ti-email"></i></span>
+                                <span class="input-group-text bg-danger text-white" id="basic-addon3"><i class="ti-email"></i></span>
                             </div>
-                            <input type="text" class="form-control form-control-lg" placeholder="Email Address" aria-label="Username" aria-describedby="basic-addon1">
+                            <input type="email" name="email" class="form-control form-control-lg" placeholder="Email Address" aria-label="Email Address" aria-describedby="basic-addon3" required>
                         </div>
-                        <!-- pwd -->
                         <div class="row m-t-20 p-t-20 border-top border-secondary">
                             <div class="col-12">
-                                <a class="btn btn-success" href="#" id="to-login" name="action">Back To Login</a>
-                                <button class="btn btn-info float-right" type="button" name="action">Recover</button>
+                                <a class="btn btn-success" href="#" id="to-login">Back To Login</a>
+                                <button class="btn btn-info float-right" type="submit">Recover</button>
                             </div>
                         </div>
                     </form>
@@ -108,7 +112,6 @@
 <script src="{{asset('admin-panel/assets/libs/bootstrap/dist/js/bootstrap.min.js')}}"></script>
 
 <script>
-
     $('[data-toggle="tooltip"]').tooltip();
     $(".preloader").fadeOut();
 
@@ -116,8 +119,8 @@
         $("#loginform").slideUp();
         $("#recoverform").fadeIn();
     });
-    $('#to-login').click(function(){
-
+    $('#to-login').click(function(e){
+        e.preventDefault();
         $("#recoverform").hide();
         $("#loginform").fadeIn();
     });
