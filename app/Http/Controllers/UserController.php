@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\User;
 use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -133,8 +135,25 @@ class UserController extends Controller
     public function delete($id)
     {
         $user = User::findOrFail($id);
+
+        if ($user->id === Auth::id()) {
+            Toastr::error('You cannot delete your own account.', 'Not allowed');
+            return redirect()->route('user');
+        }
+
+        $related = $this->relatedRecords($user->id);
+
+        if (!empty($related)) {
+            Toastr::error(
+                $user->username . ' still has ' . implode(', ', $related) . ', so the user cannot be deleted.',
+                'Cannot delete'
+            );
+            return redirect()->route('user');
+        }
+
         $user->delete();
-        Toastr::error('Employee successfully deleted!','Deleted');
+
+        Toastr::success('Employee successfully deleted!','Deleted');
         return redirect()->route('user');
     }
 
@@ -159,5 +178,29 @@ class UserController extends Controller
         $file->move(public_path('uploads/gallery'), $filename);
 
         return $filename;
+    }
+
+    /**
+     * Records that still point at this user. The database has foreign keys
+     * on these tables, so deleting the user would fail (and lose history).
+     */
+    private function relatedRecords($userId)
+    {
+        $tables = [
+            'leaves'          => 'leave requests',
+            'payrolls'        => 'payroll records',
+            'advancepayments' => 'advance payments',
+            'designations'    => 'designation records',
+        ];
+
+        $found = [];
+        foreach ($tables as $table => $label) {
+            $count = DB::table($table)->where('employee_id', $userId)->count();
+            if ($count > 0) {
+                $found[] = $count . ' ' . $label;
+            }
+        }
+
+        return $found;
     }
 }
