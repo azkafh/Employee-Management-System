@@ -15,8 +15,6 @@
             </div>
     @endif
 
-            <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
-
         <div class="page-breadcrumb">
             <div class="row">
                 <div class="col-12 d-flex no-block align-items-center">

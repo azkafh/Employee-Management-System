@@ -109,7 +109,9 @@ Route::group(['middleware' => 'auth'], function (){
     Route::get('profile',                   [ 'as'=>'profile',                   'uses' => 'ProfileController@index']);
     Route::get('change-password',           [ 'as'=>'change.password',           'uses' => 'ProfileController@changePassword']);
 
-    Route::match(['get','match'],        'update-password',           [ 'as'=>'update.password',           'uses' => 'ProfileController@updatePassword']);
+    #Route::match(['get','match'],        'update-password',           [ 'as'=>'update.password',           'uses' => 'ProfileController@updatePassword']);
+    #
+    Route::post('update-password',       [ 'as'=>'update.password',          'uses' => 'ProfileController@updatePassword']);
 
     Route::get('downloads',                 [ 'as'=>'download',                   'uses' => 'DownloadController@index']);
 

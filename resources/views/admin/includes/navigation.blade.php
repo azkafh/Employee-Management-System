@@ -84,9 +84,6 @@
                         <form id="logout-form" action="{{route('logout')}}" method="POST" style="display: none;">
                             @csrf
                         </form>
-
-                        <div class="dropdown-divider"></div>
-                        <div class="p-l-30 p-10"><a href="{{route('profile')}}" class="btn btn-sm btn-success btn-rounded">View Profile</a></div>
                     </div>
                 </li>
             </ul>

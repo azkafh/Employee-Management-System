@@ -13,7 +13,7 @@
                     @endforeach
                 </ul>
             </div>
-    @endif
+        @endif
 
         <div class="page-breadcrumb">
             <div class="row">
@@ -38,60 +38,130 @@
                         <form action="{{route('user.store')}}" method="post" class="form-horizontal" enctype="multipart/form-data">
                             @csrf
                             <div class="card-body">
-                                <h4 class="card-title">Add Admin</h4>
+                                <h4 class="card-title">Add User</h4>
+
                                 <div class="form-group row">
-                                    <label for="fname" class="col-sm-3 text-right control-label col-form-label">Username</label>
+                                    <label for="username" class="col-sm-3 text-right control-label col-form-label">Username</label>
                                     <div class="col-sm-9">
-                                        <input type="text" name="username" class="form-control" id="username" placeholder="Enter a user name">
+                                        <input type="text" name="username" class="form-control" id="username" placeholder="Enter a user name" value="{{ old('username') }}">
                                     </div>
                                 </div>
+
                                 <div class="form-group row">
-                                    <label for="fname" class="col-sm-3 text-right control-label col-form-label">File Upload</label>
+                                    <label class="col-sm-3 text-right control-label col-form-label">File Upload</label>
                                     <div class="col-md-9">
                                         <div class="custom-file">
-                                            <input type="file" name="image" class="custom-file-input">
+                                            <input type="file" name="image" class="custom-file-input" accept="image/png,image/jpeg,image/gif">
                                             <label class="custom-file-label">Choose file...</label>
-                                            <div class="invalid-feedback">Example invalid custom file feedback</div>
                                         </div>
                                     </div>
                                 </div>
+
                                 <div class="form-group row">
-                                    <label for="lname" class="col-sm-3 text-right control-label col-form-label">First name</label>
+                                    <label for="fname" class="col-sm-3 text-right control-label col-form-label">First name</label>
                                     <div class="col-sm-9">
-                                        <input type="text" name="fname" class="form-control" id="fname" placeholder="Enter First Name">
+                                        <input type="text" name="fname" class="form-control" id="fname" placeholder="Enter First Name" value="{{ old('fname') }}">
                                     </div>
                                 </div>
+
                                 <div class="form-group row">
                                     <label for="lname" class="col-sm-3 text-right control-label col-form-label">Last name</label>
                                     <div class="col-sm-9">
-                                        <input type="text" name="lname" class="form-control" id="lname" placeholder="Enter Last Name">
+                                        <input type="text" name="lname" class="form-control" id="lname" placeholder="Enter Last Name" value="{{ old('lname') }}">
                                     </div>
                                 </div>
+
                                 <div class="form-group row">
-                                    <label for="lname" class="col-sm-3 text-right control-label col-form-label">Email</label>
+                                    <label for="email" class="col-sm-3 text-right control-label col-form-label">Email</label>
                                     <div class="col-sm-9">
-                                        <input type="text" name="email" class="form-control" id="lname" placeholder="Enter Email Id">
+                                        <input type="email" name="email" class="form-control" id="email" placeholder="Enter Email Id" value="{{ old('email') }}">
                                     </div>
                                 </div>
+
                                 <div class="form-group row">
-                                    <label for="lname" class="col-sm-3 text-right control-label col-form-label">Role</label>
+                                    <label for="role" class="col-sm-3 text-right control-label col-form-label">Role</label>
                                     <div class="col-sm-9">
-                                        <select type="text" name="role" class="form-control" id="lname" placeholder="Role">
-                                            <option value="admin">Admin</option>
-                                            <option value="employee">Employee</option>
+                                        <select name="role" class="form-control" id="role">
+                                            <option value="employee" {{ old('role') == 'employee' ? 'selected' : '' }}>Employee</option>
+                                            <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Admin</option>
                                         </select>
                                     </div>
                                 </div>
+
                                 <div class="form-group row">
-                                    <label for="lname" class="col-sm-3 text-right control-label col-form-label">Password</label>
+                                    <label for="password" class="col-sm-3 text-right control-label col-form-label">Password</label>
                                     <div class="col-sm-9">
-                                        <input type="password" name="password" class="form-control" id="lname" placeholder="Enter password">
+                                        <input type="password" name="password" class="form-control" id="password" placeholder="At least 8 characters">
                                     </div>
                                 </div>
+
                                 <div class="form-group row">
-                                    <label for="lname" class="col-sm-3 text-right control-label col-form-label">Status</label>
+                                    <label for="status" class="col-sm-3 text-right control-label col-form-label">Status</label>
                                     <div class="col-sm-9">
-                                        <input type="text" name="status" class="form-control" placeholder="Status">
+                                        <select name="status" class="form-control" id="status">
+                                            <option value="1" {{ old('status') === '0' ? '' : 'selected' }}>Active</option>
+                                            <option value="0" {{ old('status') === '0' ? 'selected' : '' }}>Inactive</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="phone" class="col-sm-3 text-right control-label col-form-label">Phone</label>
+                                    <div class="col-sm-9">
+                                        <input type="number" name="phone" class="form-control" id="phone" placeholder="Enter phone number" value="{{ old('phone') }}">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="address" class="col-sm-3 text-right control-label col-form-label">Address</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" name="address" class="form-control" id="address" placeholder="Enter address" value="{{ old('address') }}">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="gender" class="col-sm-3 text-right control-label col-form-label">Gender</label>
+                                    <div class="col-sm-9">
+                                        <select name="gender" class="form-control" id="gender">
+                                            <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>Male</option>
+                                            <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>Female</option>
+                                            <option value="other" {{ old('gender') == 'other' ? 'selected' : '' }}>Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="dob" class="col-sm-3 text-right control-label col-form-label">Date of birth</label>
+                                    <div class="col-sm-9">
+                                        <input type="date" name="dob" class="form-control" id="dob" value="{{ old('dob') }}">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="join_date" class="col-sm-3 text-right control-label col-form-label">Join date</label>
+                                    <div class="col-sm-9">
+                                        <input type="date" name="join_date" class="form-control" id="join_date" value="{{ old('join_date') }}">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="job_type" class="col-sm-3 text-right control-label col-form-label">Job type</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" name="job_type" class="form-control" id="job_type" placeholder="Enter job type" value="{{ old('job_type') }}">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="city" class="col-sm-3 text-right control-label col-form-label">City</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" name="city" class="form-control" id="city" placeholder="Enter city" value="{{ old('city') }}">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="age" class="col-sm-3 text-right control-label col-form-label">Age</label>
+                                    <div class="col-sm-9">
+                                        <input type="number" name="age" class="form-control" id="age" placeholder="Enter age" value="{{ old('age') }}">
                                     </div>
                                 </div>
                             </div>
@@ -111,4 +181,4 @@
         </footer>
     </div>
 
-    @endsection
+@endsection
