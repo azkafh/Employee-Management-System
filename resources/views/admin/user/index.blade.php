@@ -53,8 +53,9 @@
 
                     <div class="col-12">
                         <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title m-b-0">Admin</h5>
+                            <div class="card-body d-flex align-items-center">
+                                <h5 class="card-title m-b-0">Users</h5>
+                                <a href="{{route('user.create')}}" class="btn btn-success ml-auto">Add user</a>
                             </div>
                             <div class="table-responsive">
                                 <table id="zero_config" class="table table-striped table-bordered">
@@ -96,7 +97,6 @@
                                                     age="{{$user->age}}"
                                                     class="view-data btn btn-sm btn-success">View</button>
                                             <a href="{{route('user.edit',$user->id)}}" class="btn btn-sm btn-dark">Edit</a>
-                                            {{--<a href="{{route('managesalary.detail',$user->id)}}" class="btn btn-sm btn-warning">Payment</a>--}}
                                             <a href="{{route('managesalary.detail',$user->id)}}" class="btn btn-sm btn-warning">Payment</a>
                                             <form id="delete-form-{{ $user->id }}" action="{{route('user.delete',$user->id)}}" method="put">
                                                 @csrf
@@ -208,14 +208,10 @@
                                 <p id="job_type"></p>
                                 <p id="city"></p>
                                 <p id="age"></p>
-                                <p id="phone"></p>
                             </div>
                         </div>
                     </div>
                 </div>
-
-                {{--@section('js')--}}
-                    {{--@endsection--}}
 
             <footer class="footer text-center">
                 All Rights Reserved by Khoz Informatics Pvt. Ltd. Designed and Developed by <a href="https://khozinfo.com/">Khozinfo</a>.
