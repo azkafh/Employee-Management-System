@@ -16,3 +16,4 @@ yarn-error.log
 !/public/uploads/gallery/.gitkeep
 
 .idea/Dockerfile
+ems_before_leave.sql
