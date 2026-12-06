@@ -11,7 +11,7 @@
                     @endforeach
                 </ul>
             </div>
-    @endif
+        @endif
 
         <div class="page-breadcrumb">
             <div class="row">
@@ -32,29 +32,33 @@
             <div class="row">
                 <div class="col-md-10">
                     <div class="card">
-                        <form action="{{route('managesalary.detail')}}" method="post" class="form-horizontal">
-                            @csrf
-                            <div class="card-body">
-                                <h4 class="card-title">Manage salary details</h4>
-                                <div class="form-group row">
-                                    <label for="lname" class="col-sm-3 text-right control-label col-form-label">Employee name</label>
-                                    <div class="col-sm-9">
-                                        <select type="text" name="employee_id" class="form-control">
-                                            <option value="0" disabled {{ old('user') ? '' : 'selected' }}>All</option>
-                                            @foreach($users as $user)
-                                                {{--<option value="{{$user->all}}" {{ old('user') ? 'selected' : '' }}>{{$user->all()}}</option>--}}
-                                                <option value="{{$user->id}}" {{ old('user') ? 'selected' : '' }}>{{$user->username}}</option>
-                                                @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-                                </div>
-                            <div class="border-top">
-                                <div class="card-body">
-                                    <button type="submit" class="btn btn-dark">Go</button>
-                                </div>
+                        <div class="card-body">
+                            <h4 class="card-title">Manage salary details</h4>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>S.N.</th>
+                                            <th>Employee name</th>
+                                            <th>Salary</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($users as $user)
+                                            <tr>
+                                                <td>{{ $loop->iteration }}</td>
+                                                <td>{{ $user->username }}</td>
+                                                <td>{{ $user->salary }}</td>
+                                                <td>
+                                                    <a href="{{ route('managesalary.detail', $user->id) }}" class="btn btn-sm btn-warning">Payment</a>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
                             </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
             </div>

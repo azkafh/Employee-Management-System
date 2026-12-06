@@ -58,14 +58,6 @@ Route::group(['middleware' => 'auth'], function (){
     Route::post('designation/update/{id}',  [ 'as'=>'designation.update',       'uses' => 'DesignationController@update']);
     Route::get('designation/delete/{id}',   [ 'as'=>'designation.delete',       'uses' => 'DesignationController@delete']);
 
-
-    Route::get('salary',               [ 'as'=>'salary',              'uses' => 'SalaryController@index']);
-    Route::get('salary/create',        [ 'as'=>'salary.create',       'uses' => 'SalaryController@create']);
-    Route::post('salary/store',        [ 'as'=>'salary.store',        'uses' => 'SalaryController@store']);
-    Route::get('salary/edit/{id}',     [ 'as'=>'salary.edit',         'uses' => 'SalaryController@edit']);
-    Route::post('salary/update/{id}',  [ 'as'=>'salary.update',       'uses' => 'SalaryController@update']);
-    Route::get('salary/delete/{id}',   [ 'as'=>'salary.delete',       'uses' => 'SalaryController@delete']);
-
     Route::get('city',               [ 'as'=>'city',              'uses' => 'CityController@index']);
     Route::get('city/create',        [ 'as'=>'city.create',       'uses' => 'CityController@create']);
     Route::post('city/store',        [ 'as'=>'city.store',        'uses' => 'CityController@store']);
@@ -99,13 +91,13 @@ Route::group(['middleware' => 'auth'], function (){
     Route::post('total-leave/update/{id}',  [ 'as'=>'total-leave.update',       'uses' => 'TotalLeaveController@update']);
     Route::get('total-leave/delete/{id}',   [ 'as'=>'total-leave.delete',       'uses' => 'TotalLeaveController@delete']);
 
-    Route::get('managesalary',                    [ 'as'=>'managesalary',                   'uses' => 'ManagesalaryController@index']);
-    Route::get('managesalary/detail/{id}',        [ 'as'=>'managesalary.detail',           'uses' => 'ManagesalaryController@detail']);
-    Route::post('managesalary/store',             [ 'as'=>'managesalary.store',           'uses' => 'ManagesalaryController@store']);
-    Route::get('managesalary/salarylist',         [ 'as'=>'managesalary.salarylist',           'uses' => 'ManagesalaryController@salarylist']);
-    Route::get('managesalary/makepayment',        [ 'as'=>'managesalary.makepayment',               'uses' => 'ManagesalaryController@makepayment']);
-    Route::post('managesalary/make-advance',      [ 'as'=>'managesalary.makeadvance',               'uses' => 'ManagesalaryController@makeAdvance']);
-//    Route::post('managesalary/search',            [ 'as'=>'managesalary.search',               'uses' => 'ManagesalaryController@search']);
+    Route::get('managesalary',                    ['as' => 'managesalary',            'uses' => 'ManagesalaryController@index']);
+    Route::get('managesalary/detail/{id}',        ['as' => 'managesalary.detail',     'uses' => 'ManagesalaryController@detail']);
+    Route::post('managesalary/store',             ['as' => 'managesalary.store',      'uses' => 'ManagesalaryController@store']);
+    Route::get('managesalary/salarylist',         ['as' => 'managesalary.salarylist', 'uses' => 'ManagesalaryController@salarylist']);
+    Route::get('managesalary/payslip/{id}',       ['as' => 'managesalary.payslip',    'uses' => 'ManagesalaryController@payslip']);
+    Route::post('managesalary/payslip/{id}/pay',  ['as' => 'managesalary.pay',        'uses' => 'ManagesalaryController@markPaid']);
+    Route::post('managesalary/make-advance',      ['as' => 'managesalary.makeadvance','uses' => 'ManagesalaryController@makeAdvance']);
 
     Route::get('event', ['as'=>'event', 'uses' => 'EventController@event']);
     Route::post('event/store', ['as'=>'event.store', 'uses' => 'EventController@store']);
@@ -124,7 +116,3 @@ Route::group(['middleware' => 'auth'], function (){
 });
 Auth::routes();
 Route::get('/home', 'HomeController@index')->name('home');
-
-
-
-

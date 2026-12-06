@@ -78,6 +78,10 @@
                             <div class="card-body">
                                 <h4 class="card-title">Search</h4>
                                 <div class="form-group">
+                                    <strong>Payroll period</strong>
+                                    <input type="month" name="period" value="{{ $period }}" class="form-control" style="width:30%;">
+                                </div>
+                                <div class="form-group">
                                     <!-- Date Picker -->
                                     <div class="input-group date " id="startDate">
                                         <strong>From</strong>
@@ -110,31 +114,33 @@
             <div class="row ">
                 <div class="col-md-6">
                     <div class="card">
-                        <form action="{{route('managesalary.store')}}" method="post" class="form-horizontal">
+                        <form action="{{ route('managesalary.store') }}" method="post" class="form-horizontal">
                             @csrf
-                            <h4 class="card-title managesalary">Manage salary</h4>
+                            <input type="hidden" name="employee_id" value="{{ $user->id }}">
+                            <input type="hidden" name="period" value="{{ $period }}">
+
+                            <h4 class="card-title managesalary">Manage salary ({{ $period }})</h4>
                             <dl class="row employeedetails">
                                 <dt class="col-sm-5">Employee name:</dt>
-                                <dd class="col-sm-7" name="employee_name" id="employee_name"><strong>{{$employee_name}}</strong></dd>
+                                <dd class="col-sm-7"><strong>{{ $employee_name }}</strong></dd>
 
                                 <dt class="col-sm-5">Employee designation:</dt>
-                                <dd class="col-sm-7" name="employee_designation" id="employee_designation">{{$des}}</dd>
+                                <dd class="col-sm-7">{{ $des }}</dd>
 
-                                <dt class="col-sm-5">Employee Salary:</dt>
-                                <dd class="col-sm-7" name="employee_salary" id="employee_salary">{{$amt}}</dd>
+                                <dt class="col-sm-5">Base salary:</dt>
+                                <dd class="col-sm-7">{{ number_format($result['base_salary'], 2) }}</dd>
 
-                                <dt class="col-sm-5">Employee leave:</dt>
-                                <dd class="col-sm-7" name="leave_count" id="leave_count">{{$total_leaves}}</dd>
+                                <dt class="col-sm-5">Leave ({{ $result['leave_days'] }} days):</dt>
+                                <dd class="col-sm-7">- {{ number_format($result['leave_deduction'], 2) }}</dd>
 
-                                <dt class="col-sm-5">Tax (1%): </dt>
-                                <dd class="col-sm-7" name="tax" id="tax"></dd>
+                                <dt class="col-sm-5">Tax ({{ $result['tax_rate'] * 100 }}%):</dt>
+                                <dd class="col-sm-7">- {{ number_format($result['tax_amount'], 2) }}</dd>
 
                                 <dt class="col-sm-5">Advance payment:</dt>
-                                <dd class="col-sm-7" name="advance" id="advance">{{$advancePayment->total}} </dd>
+                                <dd class="col-sm-7">- {{ number_format($result['advance_deduction'], 2) }}</dd>
 
-                                <dt class="col-sm-5">Total:</dt>
-                                <dd class="col-sm-7" name="total" id="grand-total"> </dd>
-
+                                <dt class="col-sm-5">Net salary:</dt>
+                                <dd class="col-sm-7"><strong>{{ number_format($result['net_salary'], 2) }}</strong></dd>
                             </dl>
                             {{--<hr>--}}
 

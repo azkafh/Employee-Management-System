@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Totalleave;
 use Illuminate\Http\Request;
 
-class TotalleaveController extends Controller
+class TotalLeaveController extends Controller
 {
     /**
      * Display a listing of the resource.
