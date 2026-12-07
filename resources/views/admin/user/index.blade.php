@@ -2,16 +2,12 @@
 
 @section('content')
 
-    <div id="main-wrapper">
-
-        @include('admin.includes.sidebar')
-
         <div class="page-wrapper">
 
             <div class="page-breadcrumb">
                 <div class="row">
                     <div class="col-12 d-flex no-block align-items-center">
-                        <h4 class="page-title">User Management</h4>
+                        <h4 class="page-title">Admin Manager</h4>
                         <div class="ml-auto text-right">
                             <nav aria-label="breadcrumb">
                                 <ol class="breadcrumb">
@@ -53,9 +49,8 @@
 
                     <div class="col-12">
                         <div class="card">
-                            <div class="card-body d-flex align-items-center">
-                                <h5 class="card-title m-b-0">Users</h5>
-                                <a href="{{route('user.create')}}" class="btn btn-success ml-auto">Add user</a>
+                            <div class="card-body">
+                                <h5 class="card-title m-b-0">Admin</h5>
                             </div>
                             <div class="table-responsive">
                                 <table id="zero_config" class="table table-striped table-bordered">
@@ -97,8 +92,9 @@
                                                     age="{{$user->age}}"
                                                     class="view-data btn btn-sm btn-success">View</button>
                                             <a href="{{route('user.edit',$user->id)}}" class="btn btn-sm btn-dark">Edit</a>
+                                            {{--<a href="{{route('managesalary.detail',$user->id)}}" class="btn btn-sm btn-warning">Payment</a>--}}
                                             <a href="{{route('managesalary.detail',$user->id)}}" class="btn btn-sm btn-warning">Payment</a>
-                                                                                        <form id="delete-form-{{ $user->id }}" action="{{route('user.delete',$user->id)}}" method="POST">
+                                            <form id="delete-form-{{ $user->id }}" action="{{route('user.delete',$user->id)}}" method="POST">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="button" onclick="deletePost({{ $user->id }})" class="btn btn-sm btn-danger">Delete</button>
@@ -208,16 +204,19 @@
                                 <p id="job_type"></p>
                                 <p id="city"></p>
                                 <p id="age"></p>
+                                <p id="phone"></p>
                             </div>
                         </div>
                     </div>
                 </div>
+
+                {{--@section('js')--}}
+                    {{--@endsection--}}
 
             <footer class="footer text-center">
                 All Rights Reserved by Khoz Informatics Pvt. Ltd. Designed and Developed by <a href="https://khozinfo.com/">Khozinfo</a>.
             </footer>
         </div>
         </div>
-    </div>
 
-    @endsection
+@endsection

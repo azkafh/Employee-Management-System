@@ -48,7 +48,7 @@ class UserController extends Controller
             'email'     => 'required|email|max:100|unique:users,email',
             'role'      => 'required|in:admin,employee',
             'password'  => 'required|string|min:8',
-            'status'    => 'nullable|in:0,1',
+            'status'    => 'nullable|string|max:20',
             'salary'    => 'nullable|integer|min:0',
             'phone'     => 'required|digits_between:8,15',
             'address'   => 'required|string|max:255',
@@ -68,7 +68,7 @@ class UserController extends Controller
         $user->role       = $request->role;
         $user->email      = $request->email;
         $user->password   = Hash::make($request->password);
-        $user->status     = $request->status === null ? 1 : (int) $request->status;
+        $user->status     = in_array(strtolower((string) $request->status), ['0', 'inactive'], true) ? 0 : 1;
         $user->salary     = $request->salary;
         $user->phone      = $request->phone;
         $user->address    = $request->address;
