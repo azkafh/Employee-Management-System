@@ -145,6 +145,15 @@
                 </div>
             </div>
 
+            <div class="col-md-12 m-b-20">
+                <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fa fa-power-off m-r-5"></i> Logout
+                    </button>
+                </form>
+            </div>
+
             <footer class="footer text-center">
                 All Rights Reserved by Khoz Informatics Pvt. Ltd. Designed and Developed by <a href="https://khozinfo.com/">Khozinfo</a>.
             </footer>

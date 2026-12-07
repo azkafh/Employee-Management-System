@@ -32,10 +32,10 @@
 
             <ul class="navbar-nav float-right">
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle text-muted waves-effect waves-dark pro-pic" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <a id="user-dropdown-toggle" class="nav-link text-muted waves-effect waves-dark pro-pic" href="#">
                         <img src="{{ $avatar }}" alt="user" class="rounded-circle" width="31">
                     </a>
-                    <div class="dropdown-menu dropdown-menu-right user-dd animated">
+                    <div id="user-dropdown-menu" class="user-menu-custom">
                         <span class="dropdown-item-text text-muted">{{ $user->username ?? '' }}</span>
                         <a class="dropdown-item" href="{{ route('profile') }}"><i class="ti-user m-r-5 m-l-5"></i> My Profile</a>
                         <a href="#" class="dropdown-item" onclick="event.preventDefault();document.getElementById('logout-form').submit();">
