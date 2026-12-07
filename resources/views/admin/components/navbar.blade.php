@@ -1,14 +1,16 @@
 @php
     $user = $user ?? auth()->user();
     $avatar = ($user && $user->image)
-        ? asset('uploads/gallery/'.$user->image)
+        ? asset('uploads/gallery/' . $user->image)
         : asset('admin-panel/assets/images/users/1.jpg');
 @endphp
 
 <header class="topbar" data-navbarbg="skin5">
     <nav class="navbar top-navbar navbar-expand-md navbar-dark">
         <div class="navbar-header" data-logobg="skin5">
-            <a class="nav-toggler waves-effect waves-light d-block d-md-none" href="javascript:void(0)"><i class="ti-menu ti-close"></i></a>
+            <a class="nav-toggler waves-effect waves-light d-block d-md-none" href="javascript:void(0)">
+                <i class="ti-menu ti-close"></i>
+            </a>
 
             <a class="navbar-brand" href="{{ route('dashboard') }}">
                 <b class="logo-icon p-l-10">
@@ -18,13 +20,19 @@
                     <img src="{{ asset('admin-panel/assets/images/logo-text.png') }}" alt="homepage" class="light-logo" />
                 </span>
             </a>
-            <a class="topbartoggler d-block d-md-none waves-effect waves-light" href="javascript:void(0)" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><i class="ti-more"></i></a>
+
+            <a class="topbartoggler d-block d-md-none waves-effect waves-light" href="javascript:void(0)"
+               data-toggle="collapse" data-target="#navbarSupportedContent"
+               aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="ti-more"></i>
+            </a>
         </div>
 
         <div class="navbar-collapse collapse" id="navbarSupportedContent" data-navbarbg="skin5">
             <ul class="navbar-nav float-left mr-auto">
                 <li class="nav-item d-none d-md-block">
-                    <a class="nav-link waves-effect waves-light" href="javascript:void(0)" id="sidebar-toggle" title="Tampilkan/sembunyikan menu">
+                    <a class="nav-link sidebartoggler waves-effect waves-light" href="javascript:void(0)"
+                       data-sidebartype="mini-sidebar" title="Tampilkan/sembunyikan menu">
                         <i class="mdi mdi-menu font-24"></i>
                     </a>
                 </li>
@@ -35,13 +43,19 @@
                     <a id="user-dropdown-toggle" class="nav-link text-muted waves-effect waves-dark pro-pic" href="#">
                         <img src="{{ $avatar }}" alt="user" class="rounded-circle" width="31">
                     </a>
+
                     <div id="user-dropdown-menu" class="user-menu-custom">
                         <span class="dropdown-item-text text-muted">{{ $user->username ?? '' }}</span>
-                        <a class="dropdown-item" href="{{ route('profile') }}"><i class="ti-user m-r-5 m-l-5"></i> My Profile</a>
-                        <a href="#" class="dropdown-item" onclick="event.preventDefault();document.getElementById('logout-form').submit();">
+                        <a class="dropdown-item" href="{{ route('profile') }}">
+                            <i class="ti-user m-r-5 m-l-5"></i> My Profile
+                        </a>
+                        <a class="dropdown-item" href="#"
+                           onclick="event.preventDefault();document.getElementById('logout-form').submit();">
                             <i class="fa fa-power-off m-r-5 m-l-5"></i> Logout
                         </a>
-                        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">@csrf</form>
+                        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">
+                            @csrf
+                        </form>
                     </div>
                 </li>
             </ul>
