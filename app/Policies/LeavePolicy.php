@@ -20,8 +20,7 @@ class LeavePolicy
     // Apakah cuti ini milik user tsb. SESUAIKAN relasinya.
     private function isOwner(User $user, Leave $leave): bool
     {
-        return $user->employee_id !== null
-            && $user->employee_id === $leave->employee_id;
+        return (int) $user->id === (int) $leave->employee_id;
     }
 
     // Lihat daftar cuti: semua user login boleh (controller yang memfilter).
@@ -39,7 +38,7 @@ class LeavePolicy
     // Ajukan cuti.
     public function create(User $user): bool
     {
-        return $user->employee_id !== null;
+        return true;
     }
 
     // Setujui: manager, status masih pending, bukan cuti sendiri.

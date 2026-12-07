@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\User;
 use App\Leave;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use App\Http\Requests\StoreLeaveRequest;
 use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Support\Facades\Auth;
@@ -17,37 +15,57 @@ class LeaveController extends Controller
         $this->middleware('auth');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $user = Auth::user();
-        if(Auth::user()->role=='admin') {
-            $leaves = Leave::paginate(5);
-        }else{
-            $leaves =  Auth::user()->leave()->paginate(5);
+        $this->authorize('viewAny', Leave::class);
+
+        $user    = Auth::user();
+        $filters = $request->only(['search', 'status', 'from', 'to']);
+
+        $query = Leave::with(['employee', 'approver'])->latest('id');
+
+        // Admin melihat semua, karyawan hanya cutinya sendiri
+        if ($user->role !== 'admin') {
+            $query->forEmployee($user->id);
         }
-//        $user = Auth::user();
-        return view('admin.leave.index',compact('leaves','user'));
+
+        if (!empty($filters['search'])) {
+            $term = $filters['search'];
+            $query->where(function ($q) use ($term) {
+                $q->where('leave_type', 'LIKE', "%{$term}%")
+                  ->orWhereHas('employee', function ($e) use ($term) {
+                      $e->where('name', 'LIKE', "%{$term}%");
+                  });
+            });
+        }
+
+        $query->withStatus($filters['status'] ?? null);
+
+        // Cuti yang bersinggungan dengan rentang tanggal filter
+        if (!empty($filters['from'])) {
+            $query->whereDate('date_to', '>=', $filters['from']);
+        }
+        if (!empty($filters['to'])) {
+            $query->whereDate('date_from', '<=', $filters['to']);
+        }
+
+        $leaves = $query->paginate(10)->appends($filters);
+
+        return view('admin.leave.index', compact('leaves', 'user', 'filters'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
+        $this->authorize('create', Leave::class);
+
         return view('admin.leave.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(StoreLeaveRequest $request)
     {
-        Leave::create([
+        $this->authorize('create', Leave::class);
+
+        $leave = new Leave([
             'employee_id' => Auth::id(),
             'leave_type'  => $request->leave_type,
             'date_from'   => $request->date_from,
@@ -55,76 +73,57 @@ class LeaveController extends Controller
             'days'        => $request->leaveDays(),
             'reason'      => $request->reason,
         ]);
+        $leave->status = Leave::STATUS_PENDING; // tidak fillable, diset eksplisit
+        $leave->save();
 
         Toastr::success('Leave successfully requested to HR!', 'Success');
 
         return redirect()->route('leave');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Leave  $leave
-     * @return \Illuminate\Http\Response
-     */
-    public function search(Request $request)
+    public function approve(Request $request, Leave $leave)
     {
-//        dd($request->all());
-           // $leave = $request -> get('search');
-            $leaves =Leave::where('leave_type', 'LIKE',"%{$request->search}%")->paginate();
-            return view('admin.leave.index',compact('leaves'));
+        $this->authorize('approve', $leave);
+
+        $data = $request->validate([
+            'is_paid' => 'required|boolean',
+        ]);
+
+        $leave->approve(Auth::user(), $data['is_paid']);
+
+        Toastr::success('Leave approved.', 'Success');
+
+        return redirect()->back();
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Leave  $leave
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Leave $leave)
+    public function reject(Request $request, Leave $leave)
     {
-        //
+        $this->authorize('reject', $leave);
+
+        $data = $request->validate([
+            'rejection_reason' => 'required|string|max:500',
+        ]);
+
+        $leave->reject(Auth::user(), $data['rejection_reason']);
+
+        Toastr::success('Leave rejected.', 'Success');
+
+        return redirect()->back();
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Leave  $leave
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Leave $leave)
+    public function markPaid(Request $request, Leave $leave)
     {
-        //
-    }
+        $this->authorize('markPaid', $leave);
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Leave  $leave
-     * @return \Illuminate\Http\Response
-     */
+        $data = $request->validate([
+            'is_paid' => 'required|boolean',
+        ]);
 
-    public function approve(Request $request,$id)
-    {
+        $leave->is_paid = (bool) $data['is_paid'];
+        $leave->save();
 
-      //  dd($request->all());
-        $leave = Leave::find($id);
-//        dd($leave);
-       if($leave){
-           $leave->is_approved = $request -> approve;
-           $leave->save();
-           return redirect()->back();
-       }
-    }
+        Toastr::success('Paid status updated.', 'Success');
 
-    public function paid(Request $request,$id)
-    {
-        $leave = Leave::find($id);
-        if($leave){
-            $leave->leave_type_offer = $request -> paid;
-            $leave->save();
-            return redirect()->back();
-        }
+        return redirect()->back();
     }
 }
