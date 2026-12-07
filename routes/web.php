@@ -24,10 +24,11 @@ Route::group(['middleware' => 'auth'], function (){
     Route::get('user',                   [ 'as'=>'user',                 'uses' => 'UserController@index']);
     Route::get('user/create',            [ 'as'=>'user.create',          'uses' => 'UserController@create']);
     Route::post('user/store',            [ 'as'=>'user.store',           'uses' => 'UserController@store']);
-    Route::get('user/view/{id}',         [ 'as'=>'user.view',            'uses' => 'UserController@view']);
+    #Route::get('user/view/{id}',         [ 'as'=>'user.view',            'uses' => 'UserController@view']);
     Route::get('user/edit/{id}',         [ 'as'=>'user.edit',            'uses' => 'UserController@edit']);
     Route::post('user/update/{id}',           [ 'as'=>'user.update',     'uses' => 'UserController@update']);
-    Route::get('user/delete/{id}',       [ 'as'=>'user.delete',          'uses' => 'UserController@delete']);
+        Route::delete('user/delete/{id}',    [ 'as'=>'user.delete',          'uses' => 'UserController@delete']);
+    # Route::get('user/delete/{id}',       [ 'as'=>'user.delete',          'uses' => 'UserController@delete']);
     Route::get('user/search',       [ 'as'=>'user.search',      'uses' => 'UserController@search']);
 
     Route::get('employee',               [ 'as'=>'employee',              'uses' => 'EmployeeController@index']);
@@ -109,7 +110,9 @@ Route::group(['middleware' => 'auth'], function (){
     Route::get('profile',                   [ 'as'=>'profile',                   'uses' => 'ProfileController@index']);
     Route::get('change-password',           [ 'as'=>'change.password',           'uses' => 'ProfileController@changePassword']);
 
-    Route::match(['get','match'],        'update-password',           [ 'as'=>'update.password',           'uses' => 'ProfileController@updatePassword']);
+    #Route::match(['get','match'],        'update-password',           [ 'as'=>'update.password',           'uses' => 'ProfileController@updatePassword']);
+    #
+    Route::post('update-password',       [ 'as'=>'update.password',          'uses' => 'ProfileController@updatePassword']);
 
     Route::get('downloads',                 [ 'as'=>'download',                   'uses' => 'DownloadController@index']);
 

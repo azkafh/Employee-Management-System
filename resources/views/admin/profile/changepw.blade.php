@@ -11,7 +11,11 @@
                     @endforeach
                 </ul>
             </div>
-    @endif
+        @endif
+
+        @if (session('status'))
+            <div class="alert alert-success">{{ session('status') }}</div>
+        @endif
 
         <div class="page-breadcrumb">
             <div class="row">
@@ -32,26 +36,26 @@
             <div class="row">
                 <div class="col-md-10">
                     <div class="card">
-                        <form action="{{route('change.password')}}" method="post" class="form-horizontal">
+                        <form action="{{route('update.password')}}" method="post" class="form-horizontal">
                             @csrf
                             <div class="card-body">
                                 <h4 class="card-title">Change password</h4>
                                 <div class="form-group row">
-                                    <label for="fname" class="col-sm-3 text-right control-label col-form-label">Current password</label>
+                                    <label for="current_password" class="col-sm-3 text-right control-label col-form-label">Current password</label>
                                     <div class="col-sm-9">
                                         <input type="password" name="current_password" class="form-control" id="current_password" placeholder="Enter your current password">
                                     </div>
                                 </div>
                                 <div class="form-group row">
-                                    <label for="new_password" class="col-sm-3 text-right control-label col-form-label">New Password</label>
+                                    <label for="new_password" class="col-sm-3 text-right control-label col-form-label">New password</label>
                                     <div class="col-sm-9">
-                                        <input type="password" name="new_password" class="form-control" id="new_password" placeholder="Enter a new password">
+                                        <input type="password" name="new_password" class="form-control" id="new_password" placeholder="At least 8 characters">
                                     </div>
                                 </div>
                                 <div class="form-group row">
-                                    <label for="confirm_password" class="col-sm-3 text-right control-label col-form-label">Confirm Password</label>
+                                    <label for="new_password_confirmation" class="col-sm-3 text-right control-label col-form-label">Confirm password</label>
                                     <div class="col-sm-9">
-                                        <input type="password" name="confirm_password" class="form-control" id="confirm_password" placeholder="Enter confirm your password">
+                                        <input type="password" name="new_password_confirmation" class="form-control" id="new_password_confirmation" placeholder="Repeat the new password">
                                     </div>
                                 </div>
                             </div>

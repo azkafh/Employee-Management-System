@@ -92,6 +92,64 @@
                                         <input type="text" name="status" class="form-control" placeholder="Status">
                                     </div>
                                 </div>
+                                <div class="form-group row">
+                                    <label for="salary" class="col-sm-3 text-right control-label col-form-label">Salary</label>
+                                    <div class="col-sm-9">
+                                        <input type="number" name="salary" class="form-control" id="salary" placeholder="Salary (optional)">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="phone" class="col-sm-3 text-right control-label col-form-label">Phone number</label>
+                                    <div class="col-sm-9">
+                                        <input type="number" name="phone" class="form-control" id="phone" placeholder="Enter phone number">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="address" class="col-sm-3 text-right control-label col-form-label">Address</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" name="address" class="form-control" id="address" placeholder="Enter address">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="gender" class="col-sm-3 text-right control-label col-form-label">Gender</label>
+                                    <div class="col-sm-9">
+                                        <select name="gender" class="form-control" id="gender">
+                                            <option value="male">Male</option>
+                                            <option value="female">Female</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="dob" class="col-sm-3 text-right control-label col-form-label">Date of Birth</label>
+                                    <div class="col-sm-9">
+                                        <input type="date" name="dob" class="form-control" id="dob">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="join_date" class="col-sm-3 text-right control-label col-form-label">Join date</label>
+                                    <div class="col-sm-9">
+                                        <input type="date" name="join_date" class="form-control" id="join_date">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="job_type" class="col-sm-3 text-right control-label col-form-label">Job type</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" name="job_type" class="form-control" id="job_type" placeholder="Enter job type">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="city" class="col-sm-3 text-right control-label col-form-label">City</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" name="city" class="form-control" id="city" placeholder="Enter city">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label for="age" class="col-sm-3 text-right control-label col-form-label">Age</label>
+                                    <div class="col-sm-9">
+                                        <input type="number" name="age" class="form-control" id="age" placeholder="Enter age">
+                                    </div>
+                                </div>
                             </div>
                             <div class="border-top">
                                 <div class="card-body">
