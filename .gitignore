@@ -9,3 +9,11 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+
+/public/uploads/*
+!/public/uploads/gallery/
+/public/uploads/gallery/*
+!/public/uploads/gallery/.gitkeep
+
+.idea/Dockerfile
+ems_before_leave.sql

@@ -2,8 +2,6 @@
 
 @section('content')
 
-    <div id="main-wrapper">
-    @include('admin.includes.sidebar')
         <div class="page-wrapper">
             <div class="page-breadcrumb">
                 <div class="row">
@@ -53,8 +51,8 @@
                                                     </form>
                                                 </td>
                                             </tr>
-                                        </tbody>
-                                        @endforeach
+                                                                                @endforeach
+</tbody>
                                     </table>
                                     {{ $shifts->links() }}
                                 </div>
@@ -68,6 +66,5 @@
                 All Rights Reserved by Khoz Informatics Pvt. Ltd. Designed and Developed by <a href="https://khozinfo.com/">Khozinfo</a>.
             </footer>
         </div>
-    </div>
 
 @endsection

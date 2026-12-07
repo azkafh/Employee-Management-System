@@ -2,10 +2,6 @@
 
 @section('content')
 
-    <div id="main-wrapper">
-
-    @include('admin.includes.sidebar')
-
         <div class="page-wrapper">
 
             <div class="page-breadcrumb">
@@ -23,7 +19,6 @@
                     </div>
                 </div>
             </div>
-
 
             <div class="container-fluid">
 
@@ -60,8 +55,8 @@
                                                 </form>
                                             </td>
                                         </tr>
-                                        </tbody>
-                                        @endforeach
+                                                                                @endforeach
+</tbody>
                                     </table>
                                     {{ $designations->links() }}
                                 </div>
@@ -119,7 +114,5 @@
             </footer>
 
         </div>
-
-    </div>
 
 @endsection
