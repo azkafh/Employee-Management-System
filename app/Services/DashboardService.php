@@ -57,7 +57,7 @@ class DashboardService
             ->take(5)
             ->get()
             ->map(function ($leave) {
-                $leave->status = self::leaveStatus($leave->is_approved);
+                $leave->status = $leave->status_label;
                 return $leave;
             });
 
@@ -76,23 +76,10 @@ class DashboardService
         ];
     }
 
-    public static function leaveStatus($isApproved)
-    {
-        if ($isApproved === null) {
-            return 'pending';
-        }
-
-        switch ((int) $isApproved) {
-            case 1:  return 'approved';
-            case 2:  return 'rejected';
-            default: return 'pending';
-        }
-    }
-
     private function pendingLeavesQuery()
     {
         return Leave::where(function ($q) {
-            $q->whereNull('is_approved')->orWhere('is_approved', 0);
+            $q->where('status', Leave::STATUS_PENDING);
         });
     }
 }

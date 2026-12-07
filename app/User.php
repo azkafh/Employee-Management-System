@@ -37,9 +37,15 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 //    For counting the leave
+    public function leaves()
+    {
+        return $this->hasMany(Leave::class, 'employee_id');
+    }
+
+    /** @deprecated alias sementara; hapus setelah Step 5 */
     public function leave()
     {
-        return $this->HasMAny('App\Leave','employee_id');
+        return $this->leaves();
     }
 
     public function get_UserNumber(){

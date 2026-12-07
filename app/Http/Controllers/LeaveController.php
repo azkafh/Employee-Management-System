@@ -6,7 +6,7 @@ use App\User;
 use App\Leave;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Http\Requests\LeaveRequest;
+use App\Http\Requests\StoreLeaveRequest;
 use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Support\Facades\Auth;
 
@@ -45,18 +45,18 @@ class LeaveController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(LeaveRequest $request)
+    public function store(StoreLeaveRequest $request)
     {
         Leave::create([
-            'employee_id'   => Auth::id(),
-            'leave_type'    => $request->leave_type,
-            'date_from'     => $request->date_from,
-            'date_to'       => $request->date_to,
-            'days'          => $request->days,
-            'reason'        => $request->reason,
+            'employee_id' => Auth::id(),
+            'leave_type'  => $request->leave_type,
+            'date_from'   => $request->date_from,
+            'date_to'     => $request->date_to,
+            'days'        => $request->leaveDays(),
+            'reason'      => $request->reason,
         ]);
 
-        Toastr::success('Leave successfully requested to HR!','Success');
+        Toastr::success('Leave successfully requested to HR!', 'Success');
 
         return redirect()->route('leave');
     }
