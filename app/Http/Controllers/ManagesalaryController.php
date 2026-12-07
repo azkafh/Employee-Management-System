@@ -29,8 +29,13 @@ class ManagesalaryController extends Controller
 
     public function index()
     {
-        $users = User::all();
-        return view('admin.managesalary.index', compact('users'));
+        $now = Carbon::now();
+
+        return view('admin.managesalary.index', [
+            'users'    => User::all(),
+            'payrolls' => Payroll::forPeriod($now->year, $now->month)->get()->keyBy('employee_id'),
+            'period'   => $now->format('M Y'),
+        ]);
     }
 
     public function detail(Request $request, $id)
