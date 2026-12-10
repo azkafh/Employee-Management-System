@@ -54,6 +54,8 @@
             </div>
         @endif
 
+
+
         <div class="page-breadcrumb">
             <div class="row">
                 <div class="col-12 d-flex no-block align-items-center">
@@ -142,74 +144,33 @@
                                 <dt class="col-sm-5">Net salary:</dt>
                                 <dd class="col-sm-7"><strong>{{ number_format($result['net_salary'], 2) }}</strong></dd>
                             </dl>
-                            {{--<hr>--}}
-
-                            <script>
-                                calculate();
-                                function calculate(){
-                                    var total_salary=$('#employee_salary').text();
-                                    var per_day_amount=total_salary/30;
-                                    var leave_day=$('#leave_count').text();
-                                    var leave_amount= per_day_amount*leave_day;
-                                    var tax_percentage=1;
-                                    var tax_amount=total_salary*tax_percentage/100;
-                                    var advance_payment=$('#advance').text();
-                                    var grand_total=total_salary-leave_amount-tax_amount-advance_payment;
-                                    $('#tax').text(tax_amount);
-                                    $('#grand-total').text(grand_total);
-                                    // console.log(grand_total);
-                                }
-                            </script>
                             <hr>
-
-                            {{--<div class="card-body">--}}
-                                {{--<h4 class="card-title">Working days</h4>--}}
-                                {{--<div class="form-group row">--}}
-                                    {{--<label for="lname" class="col-sm-3 text-right control-label col-form-label">Total number of working days</label>--}}
-                                    {{--<div class="col-sm-5">--}}
-                                        {{--<input type="text" name="working_days" id="days" value="30" class="form-control">--}}
-                                    {{--</div>--}}
-                                {{--</div>--}}
-                                {{--<div class="form-group row">--}}
-                                    {{--<label for="fname" class="col-sm-3 text-right control-label col-form-label">Rate per day</label>--}}
-                                    {{--<div class="col-sm-5">--}}
-                                        {{--<input type="number" name="rate_per_day" id="rates" class="form-control" placeholder="Rate per day">--}}
-                                    {{--</div>--}}
-                                {{--</div>--}}
-
-                                {{--<div class="form-group row">--}}
-                                    {{--<label for="fname" class="col-sm-3 text-right control-label col-form-label">Gross pay</label>--}}
-                                    {{--<div class="col-sm-5">--}}
-                                        {{--<input type="number" name="gross_pay" id="salary" class="form-control" placeholder="Gross pay">--}}
-                                    {{--</div>--}}
-                                {{--</div>--}}
-                            {{--</div>--}}
-
-                            {{--<hr><hr>--}}
-
-                            {{--<div class="card-body">--}}
-                                {{--<h4 class="card-title">Deductions</h4>--}}
-                                {{--<div class="form-group row">--}}
-                                    {{--<label for="lname" class="col-sm-3 text-right control-label col-form-label">Tax %</label>--}}
-                                    {{--<div class="col-sm-5">--}}
-                                        {{--<input type="text" name="tax_deduction"   class="form-control" value="" placeholder="Tax deduction">--}}
-                                    {{--</div>--}}
-                                {{--</div>--}}
-                            {{--</div>--}}
-
-                            {{--<hr><hr>--}}
-
-                            {{--<div class="border-top no-print">--}}
-                                {{--<div class="card-body">--}}
-                                    {{--<button type="submit" class="btn btn-dark">Apply</button>--}}
-                                    {{--<a href="{{route('managesalary')}}" class="btn btn-md btn-danger">Back</a>--}}
-                                {{--</div>--}}
-                            {{--</div>--}}
+                            
+                            <div class="border-top no-print">
+                                <div class="card-body">
+                                    @if($payroll && $payroll->status === \App\Payroll::STATUS_PAID)
+                                        <span class="badge badge-success">Paid</span>
+                                        <a href="{{ route('managesalary.payslip', $payroll->id) }}" class="btn btn-md btn-dark">View payslip</a>
+                                    @else
+                                        <button type="submit" class="btn btn-dark">
+                                            {{ $payroll ? 'Regenerate payroll' : 'Generate payroll' }}
+                                        </button>
+                                        @if($payroll)
+                                            <a href="{{ route('managesalary.payslip', $payroll->id) }}" class="btn btn-md btn-dark">View draft payslip</a>
+                                        @endif
+                                    @endif
+                                    <a href="{{ route('managesalary') }}" class="btn btn-md btn-danger">Back</a>
+                                </div>
+                            </div>
                         </form>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="card">
+                        @foreach($errors->all() as $e)
+                        <div class="alert alert-danger m-2">{{ $e }}</div>
+                        @endforeach
+
 
                         <form action="{{route('managesalary.makeadvance')}}" method="post" class="form-horizontal advance-pay">
                             @csrf
@@ -251,37 +212,20 @@
                                 </thead>
                                 <tbody>
                                 @foreach($advance as $advances)
-                                    <tr>
-                                        <td>{{$loop -> index+1 }}</td>
-                                        <td>{{$advances ->date }}</td>
-                                        <td>{{$advances ->amount }}</td>
-                                        <td class="no-print">Edit</td>
-                                    </tr>
-                                                                @endforeach
-</tbody>
+                                <tr>
+                                    <td>{{ $loop->index + 1 }}</td>
+                                    <td>{{ $advances->date }}</td>
+                                    <td>{{ $advances->amount }}</td>
+                                    <td class="no-print">Edit</td>
+                                </tr>
+                                @endforeach
+                                </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
-            <script>
-                 $('#rates').keyup(function(){
-                     var days_worked = $('#days').val();
-                     var rate_per_day = $(this).val();
-                     var total_gross_salary = days_worked * rate_per_day;
-                     $('#salary').val(total_gross_salary);
-                 })
-
-                $('#tax').keyup(function(){
-                    var tax = $(this).val();
-                    var salary = $('#salary').val();
-                    var tax_amount = salary * tax/100;
-                    var total_netpay = salary - tax_amount;
-                    $('#net_pay').val(total_netpay);
-                })
-            </script>
 
             {{--datatable--}}
             <script>
